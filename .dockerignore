@@ -1,0 +1,68 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Frontend and Node artifacts
+frontend/
+node_modules/
+dist/
+dist-ssr/
+package.json
+package-lock.json
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Testing and coverage
+.coverage
+htmlcov/
+tests/
+scripts/
+
+# Uploads and local database files
+uploads/
+*.db
+*.sqlite
+*.sqlite3
+postgres_data/
+qdrant_data/
+
+# Git and Docker metadata
+.git/
+.gitignore
+.dockerignore
+Dockerfile
+docker-compose.yml
+
+# Documentation and local artifacts
+*.md
+rag_live_test.txt
+
+# IDE files
+.vscode/
+.idea/
+
+# Logs
+logs/
+*.log
+
+# Backup and temporary files
+*.backup
+*.tmp
+*.bak
+
+# OS files
+.DS_Store
+Thumbs.db
