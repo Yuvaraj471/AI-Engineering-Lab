@@ -67,6 +67,10 @@ Instead of treating generative AI as a single stateless prompt, AI Engineering L
 
 > Built as a practical portfolio and learning workbench demonstrating how modern AI backends connect LLMs, vector stores, relational databases, and React frontends.
 
+### Live Demo
+
+Explore AI Engineering Lab: [Open Live Application](https://yuvaraj471.github.io/AI-Engineering-Lab/)
+
 ---
 
 <div align="center">
