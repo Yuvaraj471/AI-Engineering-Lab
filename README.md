@@ -1,80 +1,186 @@
-# AI Engineering Lab
+<div align="center">
 
-![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.168-009688?style=flat-square&logo=fastapi&logoColor=white)
-![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?style=flat-square&logo=postgresql&logoColor=white)
-![Qdrant](https://img.shields.io/badge/Qdrant-Vector%20DB-DC244C?style=flat-square)
-![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
+<img src="https://readme-typing-svg.demolab.com?font=Courier+New&weight=900&size=14&duration=1800&pause=500&color=FF6B00&center=true&vCenter=true&width=720&lines=YUVARAJ471+PRESENTS...;PRESS+START+%2F%2F+INITIALIZING+AI+ENGINEERING+LAB;3D+RETRO+ARCADE+WORKSPACE+%2B+FASTAPI+CORE;GEMINI+%2B+RAG+%2B+QDRANT+%2B+POSTGRESQL+ONLINE" />
 
-A full-stack AI engineering portfolio application built with **FastAPI**, **Google Gemini**, **Qdrant**, **PostgreSQL**, and **React**. It demonstrates end-to-end LLM integration, Retrieval-Augmented Generation (RAG), semantic vector search, retrieval and answer-quality evaluation, persistent request telemetry, and session-protected workspace tooling.
+# `AI ENGINEERING LAB`
 
----
+### `VERSION 1.3.0 // RETRO-ARCADE AI & RAG WORKBENCH`
 
-## Table of Contents
+```text
+ █████╗ ██╗    ███████╗███╗   ██╗ ██████╗     ██╗      █████╗ ██████╗
+██╔══██╗██║    ██╔════╝████╗  ██║██╔════╝     ██║     ██╔══██╗██╔══██╗
+███████║██║    █████╗  ██╔██╗ ██║██║  ███╗    ██║     ███████║██████╔╝
+██╔══██║██║    ██╔══╝  ██║╚██╗██║██║   ██║    ██║     ██╔══██║██╔══██╗
+██║  ██║██║    ███████╗██║ ╚████║╚██████╔╝    ███████╗██║  ██║██████╔╝
+╚═╝  ╚═╝╚═╝    ╚══════╝╚═╝  ╚═══╝ ╚═════╝     ╚══════╝╚═╝  ╚═╝╚═════╝
 
-1. [Project Overview & Problem Solved](#project-overview--problem-solved)
-2. [Key Features](#key-features)
-3. [Technology Stack](#technology-stack)
-4. [Architecture](#architecture)
-5. [Project Structure](#project-structure)
-6. [Local Setup (Windows PowerShell)](#local-setup-windows-powershell)
-7. [Environment Variables](#environment-variables)
-8. [Docker Startup](#docker-startup)
-9. [Frontend Development](#frontend-development)
-10. [API Documentation & Endpoints](#api-documentation--endpoints)
-11. [Testing & RAG Evaluation](#testing--rag-evaluation)
-12. [Screenshots](#screenshots)
-13. [Known Limitations & Future Improvements](#known-limitations--future-improvements)
-14. [Author](#author)
+        [ INSERT COIN • GROUNDED RAG • EVALUATION • TELEMETRY ]
+```
 
----
+<br/>
 
-## Project Overview & Problem Solved
+<img src="docs/assets/arcade-hero.svg" alt="AI Engineering Lab 3D Retro Arcade Workstation & Spinning AI Token" width="100%" />
 
-Building reliable AI applications requires more than calling a model API—it involves grounding answers in private documents, managing conversation state, measuring retrieval quality, enforcing authentication and rate limits, and monitoring errors and latency.
+<br/>
 
-**AI Engineering Lab** brings these core AI engineering building blocks together in one workspace:
+<img src="https://readme-typing-svg.demolab.com?font=Consolas&weight=700&size=14&duration=2200&pause=650&color=FF6B00&center=true&vCenter=true&width=700&lines=STAGE+01+%3A+INGESTING+PDF+%26+TXT+DOCUMENTS...;STAGE+02+%3A+GENERATING+384D+SEMANTIC+EMBEDDINGS...;STAGE+03+%3A+QUERYING+QDRANT+COSINE+INDEX...;STAGE+04+%3A+SYNTHESIZING+GROUNDED+GEMINI+ANSWERS...;STAGE+05+%3A+SCORING+PRECISION%40K+%26+FAITHFULNESS..." />
 
-- **Structured LLM Generation:** Prompts Google Gemini with difficulty-aware templates (`Beginner`, `Intermediate`, `Advanced`) and enforces typed Pydantic JSON output (`topic`, `explanation`, `difficulty`, `key_points`).
-- **Grounded RAG Pipeline:** Ingests PDF and TXT documents, splits them into overlapping chunks, generates local dense embeddings, indexes them in Qdrant, and injects retrieved context into prompt-injection-hardened prompts.
-- **Measurable Quality:** Evaluates retrieval (`Precision@K`, `Recall@K`, `MRR`) and optional LLM-as-a-judge scores (`Relevance`, `Faithfulness`) rather than relying on manual spot checks.
-- **Full-Stack Observability:** Persists request logs, latency, status codes, and AI failure telemetry in PostgreSQL and visualizes them in a React dashboard.
+<br/>
 
----
+[![Architecture](https://img.shields.io/badge/ARCHITECTURE-111111?style=for-the-badge&logo=diagramsdotnet&logoColor=FF6B00)](docs/architecture.md)
+[![Developer](https://img.shields.io/badge/DEVELOPER-FF6B00?style=for-the-badge&logo=github&logoColor=black)](https://github.com/Yuvaraj471)
 
-## Key Features
+<br/>
 
-- **Gemini AI Playground:** Multi-turn conversational tutor (`Beginner`, `Intermediate`, `Advanced`) backed by PostgreSQL conversation history (`playground_conversations` and `playground_messages`) with bounded context windowing (`MAX_CONTEXT_MESSAGES = 10`, `MAX_TOTAL_CONTEXT_CHARS = 12000`) and structured Markdown rendering.
-- **Retrieval-Augmented Generation (RAG):** Queries Qdrant via semantic similarity search (`score_threshold = 0.30`), assembles bounded context within `RAG_MAX_CONTEXT_CHARS` and `RAG_MAX_CONTEXT_CHUNKS`, and generates grounded answers with source chunk citations and similarity scores.
-- **Document Ingestion & Semantic Search:** Extracts text from uploaded `.pdf` (`pypdf`) and `.txt` files (up to 10 MB), computes SHA-256 content hashes, splits text into 500-character chunks with 100-character overlap, and generates 384-dimensional normalized embeddings using `sentence-transformers/all-MiniLM-L6-v2`.
-- **Qdrant Vector Database:** Stores chunk vectors and payloads (`document_id`, `document_hash`, `document_name`, `chunk_index`, `text`) using Cosine distance and supports idempotent document updates and deletion by `document_id`.
-- **Evaluation Metrics:** Computes retrieval metrics (`Precision@K`, `Recall@K`, `MRR`) and optional Gemini-scored `Answer Relevance` and `Answer Faithfulness` via `/evaluation/dataset` and `/evaluation/run`.
-- **Analytics Dashboard:** Displays live backend health, persistent PostgreSQL request metrics (total requests, success/failure counts, average/max latency, error rate, status code distribution), recent activity, and paginated/filterable request history.
-- **Knowledge Base:** Web UI for uploading, updating (by `document_id`), searching, and deleting indexed PDF/TXT documents in Qdrant.
-- **Authentication & API Security:**
-  - Programmatic API access via `X-API-Key` header verified with constant-time `secrets.compare_digest`.
-  - Dashboard web access via `POST /auth/login` issuing a signed, `HttpOnly`, `SameSite=Lax` `itsdangerous` session cookie (`dashboard_session`, 8-hour TTL).
-  - Rate limiting via `slowapi` (`5/minute` on AI, login, upload, RAG, and evaluation endpoints; `10/minute` default).
-  - Request ID tracking (`x-request-id`), structured JSON logging, and Swagger/ReDoc automatically disabled when `APP_ENV=production`.
+![Python](https://img.shields.io/badge/PYTHON_3.11-FF6B00?style=flat-square&logo=python&logoColor=black)
+![FastAPI](https://img.shields.io/badge/FASTAPI_0.168-111111?style=flat-square&logo=fastapi&logoColor=FF6B00)
+![React](https://img.shields.io/badge/REACT_19-FF6B00?style=flat-square&logo=react&logoColor=black)
+![Gemini](https://img.shields.io/badge/GEMINI_AI-111111?style=flat-square&logo=googlegemini&logoColor=FF6B00)
+![Qdrant](https://img.shields.io/badge/QDRANT_VECTOR_DB-FF6B00?style=flat-square)
+![PostgreSQL](https://img.shields.io/badge/POSTGRESQL_17-111111?style=flat-square&logo=postgresql&logoColor=FF6B00)
+![Docker](https://img.shields.io/badge/DOCKER_COMPOSE-FF6B00?style=flat-square&logo=docker&logoColor=black)
+![License](https://img.shields.io/badge/LICENSE_MIT-111111?style=flat-square)
 
----
+`PLAYER 1: READY` &nbsp; `SYSTEM ID: AEL-1.3.0` &nbsp; `CREDITS: 99` &nbsp; `API: /api/v1`
 
-## Technology Stack
+<br/>
 
-| Layer | Technologies |
-|---|---|
-| **Frontend** | React 19, Vite 8, Redux Toolkit, React Router 7, Axios, Tailwind CSS v4, Lucide Icons, Recharts, `react-markdown` + `remark-gfm` |
-| **Backend** | Python 3.11, FastAPI 0.168, Uvicorn, Pydantic v2 & `pydantic-settings`, SQLAlchemy 2.1 (`psycopg`), `slowapi`, `itsdangerous`, `pypdf` |
-| **AI / ML** | Google GenAI SDK (`google-genai`, Gemini API), `sentence-transformers` (`all-MiniLM-L6-v2`), PyTorch (CPU), HuggingFace `transformers`, `scikit-learn` |
-| **Databases** | PostgreSQL 17 (relational persistence for logs, metrics, and Playground conversations), Qdrant (384-d Cosine vector storage) |
-| **Infrastructure & Tooling** | Docker, Docker Compose, Pytest, Ruff, Black, ESLint |
+<img src="docs/assets/arcade-coin-divider.svg" alt="Spinning AI Token Divider" width="100%" />
+
+</div>
+
+<div align="center">
+
+### `01 // THE CONCEPT`
+
+**DON'T JUST CALL AN LLM. ENGINEER THE ENTIRE PIPELINE.**
+
+</div>
+
+**AI Engineering Lab** is a full-stack AI engineering portfolio application built with **FastAPI, Google Gemini, Qdrant, PostgreSQL, and React**. Styled as an interactive **retro-arcade AI workstation** (complete with 3D CSS-perspective arcade hardware, spinning AI tokens, and CRT telemetry in the UI), it brings together structured LLM generation, document ingestion, vector similarity search, grounded Retrieval-Augmented Generation (RAG), automated evaluation, authentication, and persistent telemetry.
+
+Instead of treating generative AI as a single stateless prompt, AI Engineering Lab executes a complete end-to-end engineering pipeline:
+
+```text
+[ PRESS START ] ──▶ [ INGEST & CHUNK ] ──▶ [ 384-D EMBEDDINGS ] ──▶ [ QDRANT + GEMINI ] ──▶ [ EVAL & METRICS ]
+```
+
+> Built as a practical portfolio and learning workbench demonstrating how modern AI backends connect LLMs, vector stores, relational databases, and React frontends.
 
 ---
 
-## Architecture
+<div align="center">
+
+### `02 // SYSTEM CAPABILITIES`
+
+`10 ARCADE MODULES // ONE CONNECTED AI WORKBENCH`
+
+</div>
+
+| SLOT | SYSTEM MODULE | POWER-UP / FUNCTION |
+|:---:|:---|:---|
+| `01` | **Gemini AI Engine** | Generates difficulty-aware (`Beginner`, `Intermediate`, `Advanced`) structured JSON responses |
+| `02` | **Playground & Memory** | Persists multi-turn conversations in PostgreSQL with bounded context windowing |
+| `03` | **Document Ingestion** | Extracts text from `.pdf` (`pypdf`) and `.txt` files (up to 10 MB) with SHA-256 hashing |
+| `04` | **Text Chunker** | Splits documents into 500-character overlapping chunks (100-char overlap) at sentence boundaries |
+| `05` | **Embedding Service** | Generates normalized 384-d vectors locally using `sentence-transformers/all-MiniLM-L6-v2` |
+| `06` | **Qdrant Vector Store** | Indexes, updates, lists, and deletes document chunk vectors using Cosine similarity |
+| `07` | **RAG Pipeline** | Retrieves relevant chunks (`score_threshold = 0.30`), builds bounded context, and grounds Gemini |
+| `08` | **Evaluation Engine** | Measures `Precision@K`, `Recall@K`, `MRR`, plus optional Gemini Relevance & Faithfulness scores |
+| `09` | **Analytics & Telemetry** | Logs requests, latency, status codes, and AI failures to PostgreSQL for dashboard charts |
+| `10` | **Security & Rate Limiter** | Enforces `X-API-Key`, signed `HttpOnly` session cookies, `slowapi` limits, and `x-request-id` |
+
+---
+
+<div align="center">
+
+### `03 // INSIDE THE AI CORE`
+
+`ANIMATED PIPELINE HUD // STAGE-BY-STAGE EXECUTION`
+
+<br/>
+
+<img src="docs/assets/rag-pipeline-hud.svg" alt="Animated 5-Stage RAG Pipeline HUD" width="100%" />
+
+</div>
+
+#### A. Structured Gemini & Playground Engine
+
+```text
+[ USER MESSAGE + DIFFICULTY ]
+              |
+              v
+[ LAST 10 MESSAGES / <= 12,000 CHARS ]
+              |
+              v
+[ GOOGLE GEMINI (google-genai async) ]
+              |
+              v
+[ TYPED JSON: topic, explanation, difficulty, key_points ]
+```
+
+- Uses `google-genai` async calls (`client.aio.models.generate_content`) with Pydantic `response_schema=AIResponse`.
+- Multi-turn Playground conversations are stored in `playground_conversations` and `playground_messages` with atomic exchange persistence and unique sequential `message_order`.
+- Prompt templates (`app/prompts/templates.py`) mark previous conversation messages as untrusted data to reduce prompt-injection risk.
+
+#### B. Document Ingestion & RAG Pipeline
+
+- **Validation & Extraction:** Accepts `.pdf` and `.txt` uploads up to 10 MB, writes temporarily to `uploads/`, extracts text via `pypdf` / UTF-8 decoding, and cleans temporary files in `finally`.
+- **Chunking & Embeddings:** Computes a SHA-256 `document_hash`, splits text into 500-character chunks (100-character overlap), and encodes 384-dimensional normalized vectors using `all-MiniLM-L6-v2`.
+- **Retrieval & Grounding:** Searches Qdrant with `score_threshold=0.30`, deduplicates retrieved chunks, caps context at `RAG_MAX_CONTEXT_CHUNKS = 5` and `RAG_MAX_CONTEXT_CHARS = 12000`, wraps context inside `<retrieved_context>` prompt rules, and calls Gemini at `temperature=0.2`.
+
+#### C. RAG Evaluation Engine
+
+| METRIC | TYPE | SCOPE |
+|:---|:---|:---|
+| `Precision@K` | Deterministic | Fraction of top-K retrieved chunks in expected set |
+| `Recall@K` | Deterministic | Fraction of expected chunks retrieved in top-K |
+| `Mean Reciprocal Rank (MRR)` | Deterministic | Inverse rank (`1/rank`) of first relevant chunk |
+| `Answer Relevance` | Optional Gemini Judge | `0.0`–`1.0` relevance score (`include_quality_scores=True`) |
+| `Answer Faithfulness` | Optional Gemini Judge | `0.0`–`1.0` context-grounding score (`include_quality_scores=True`) |
+
+---
+
+<div align="center">
+
+<img src="docs/assets/arcade-coin-divider.svg" alt="Spinning AI Token Divider" width="100%" />
+
+### `04 // TESTING & EVALUATION SCOPE`
+
+`VERIFICATION SUITE // HONEST BENCHMARK BOUNDARIES`
+
+</div>
+
+```text
++------------------------------------------------------------------+
+|                 TEST & EVALUATION CONFIGURATION                  |
++------------------------------------------------------------------+
+|                                                                  |
+|   PYTEST MODULES           22 test_*.py suites (unit & routes)   |
+|   EVALUATION DATASET       3 benchmark samples (dataset.py)      |
+|   TARGET DOCUMENT          test_document.txt (chunk index 0)     |
+|   RETRIEVAL METRICS        Precision@K, Recall@K, MRR            |
+|   QUALITY JUDGES           Optional Gemini Relevance/Faithfulness|
+|                                                                  |
++------------------------------------------------------------------+
+```
+
+Run the offline-friendly test suite (most route/pipeline tests mock Gemini & Qdrant and use an in-memory SQLite test database via `tests/conftest.py`):
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+pytest
+```
+
+<sub>**Evaluation disclaimer:** The built-in dataset (`app/rag/evaluation/dataset.py`) contains only **3 benchmark samples** mapped to `tests/sample_documents/test_document.txt`. It verifies basic RAG retrieval and scoring behavior rather than large-scale statistical or real-world performance.</sub>
+
+---
+
+# `05 // SYSTEM BLUEPRINT`
 
 For a deeper technical breakdown, see [Detailed System Architecture](docs/architecture.md).
+
+### 1. Overall System Architecture
 
 ```mermaid
 flowchart LR
@@ -98,12 +204,143 @@ flowchart LR
     RAG -->|RAG & Eval Prompts| Gemini
 ```
 
+### 2. RAG Ingestion & Retrieval Flow
+
+```mermaid
+flowchart TB
+    subgraph Ingest["Document Ingestion (POST /documents/upload)"]
+        U["UploadFile (.pdf / .txt <= 10 MB)"] --> T["Temp File in uploads/\n(cleaned in finally)"]
+        T --> EX["DocumentService\n(pypdf / UTF-8 text)"]
+        EX --> HS["generate_document_hash\n(SHA-256)"]
+        EX --> CK["TextChunker\n(500 chars, 100 overlap)"]
+        CK --> EM1["EmbeddingService\n(all-MiniLM-L6-v2 -> 384-d)"]
+        EM1 --> VS["VectorStoreService.store_chunks\n(delete old doc_id -> upsert PointStruct)"]
+        HS --> VS
+        VS --> QD[("Qdrant Collection")]
+    end
+
+    subgraph Query["RAG Question Answering (POST /rag/ask)"]
+        Q["User Question + limit (1..10)"] --> EM2["EmbeddingService\n(query -> 384-d vector)"]
+        EM2 --> RET["RetrievalService.search\n(query_points, score_threshold=0.30,\ndeduplicate text)"]
+        QD --> RET
+        RET --> CB["ContextBuilderService\n(max 5 chunks, 12000 chars)"]
+        CB --> PR["build_rag_prompt\n(untrusted retrieved_context XML tags rules)"]
+        PR --> RG["generate_rag_response\n(Gemini, temperature=0.2)"]
+        RG --> RES["RAGResponse\n(question, answer, sources)"]
+    end
+```
+
 ---
 
-## Project Structure
+<div align="center">
+
+### `06 // VISUAL WORKSPACE PREVIEW`
+
+`SCREENSHOT PLACEHOLDERS // ADD CAPTURES UNDER docs/screenshots/`
+
+</div>
+
+> **Note:** These entries are placeholders—capture screenshots from your local running UI and place them under `docs/screenshots/` if desired.
+
+| VIEW | PLACEHOLDER |
+|:---|:---|
+| **Login & Session Gate** | `![Login Screen](docs/screenshots/login-placeholder.png)` |
+| **Dashboard & Live Metrics** | `![Dashboard](docs/screenshots/dashboard-placeholder.png)` |
+| **AI Playground (Multi-Turn)** | `![Playground](docs/screenshots/playground-placeholder.png)` |
+| **Knowledge Base & RAG Chat** | `![RAG Chat](docs/screenshots/rag-chat-placeholder.png)` |
+| **RAG Evaluation Runner** | `![Evaluation](docs/screenshots/evaluation-placeholder.png)` |
+| **Analytics & Request History** | `![Analytics](docs/screenshots/analytics-placeholder.png)` |
+
+---
+
+<div align="center">
+
+### `07 // COMMAND CENTER`
+
+`SELECT STAGE // THE REACT WORKSPACE MODULES`
+
+</div>
+
+| STAGE | ROUTE | MODULE | PURPOSE |
+|:---:|:---|:---|:---|
+| `00` | `/login` | Authentication Portal | Password login issuing `HttpOnly` session cookie + 3D Floating Coin |
+| `01` | `/` | Dashboard | Interactive 3D Arcade Cabinet, pixel particles, live metrics & activity |
+| `02` | `/playground` | AI Playground | Multi-turn Gemini tutor with persistent conversation threads |
+| `03` | `/rag` | RAG Chat | Grounded Q&A with chunk similarity scores and source citations |
+| `04` | `/knowledge-base` | Knowledge Base | Upload, update (by `document_id`), search, and delete documents |
+| `05` | `/evaluation` | Evaluation Runner | Run retrieval + optional Gemini quality benchmarks |
+| `06` | `/analytics` | Analytics & History | Metrics overview, status breakdown, and filtered request history |
+| `07` | `/settings` | Settings & Diagnostics | CRT scanlines toggle, sidebar mode (Redux), and server health check |
+
+---
+
+<div align="center">
+
+### `08 // API ENDPOINT MATRIX`
+
+`ALL FUNCTIONAL ROUTERS MOUNTED AT ROOT (/) AND /api/v1`
+
+</div>
+
+<details>
+<summary><strong>[ EXPAND CONSOLE // VIEW ALL 22 API ENDPOINTS ]</strong></summary>
+
+<br/>
+
+| ENDPOINT | METHOD | AUTH | RATE LIMIT | DESCRIPTION |
+|:---|:---:|:---|:---:|:---|
+| `/` | `GET` | Public | 10/min | Root welcome response |
+| `/health` | `GET` | Public | 10/min | App status, environment, debug & Gemini config flags |
+| `/api/v1/status` | `GET` | Public | 10/min | API version (`1.3.0`) and operational status |
+| `/metrics` | `GET` | Public | 10/min | Aggregated request, latency, error, and status metrics |
+| `/message` | `POST` | Public | 10/min | Echoes message and character count |
+| `/auth/login` | `POST` | Password | 5/min | Verifies `DASHBOARD_PASSWORD` and sets `dashboard_session` cookie |
+| `/auth/logout` | `POST` | Public | 10/min | Clears `dashboard_session` cookie |
+| `/ai` | `POST` | `X-API-Key` | 5/min | Generates structured Gemini response & logs to PostgreSQL |
+| `/history` | `GET` | API Key / Cookie | 10/min | Paginated AI request history (`difficulty`, `topic` filters) |
+| `/dashboard/activity` | `GET` | Cookie | 10/min | Recent activity feed (`limit` 1–50) |
+| `/playground/generate` | `POST` | Cookie | 5/min | Single-turn structured Playground generation |
+| `/playground/conversations` | `POST` | Cookie | 5/min | Creates a conversation with initial exchange |
+| `/playground/conversations` | `GET` | Cookie | 10/min | Lists conversations for active session fingerprint |
+| `/playground/conversations/{id}` | `GET` | Cookie | 10/min | Retrieves full conversation messages |
+| `/playground/conversations/{id}/messages` | `POST` | Cookie | 5/min | Sends contextual follow-up message |
+| `/playground/conversations/{id}` | `DELETE` | Cookie | 10/min | Deletes a conversation and its messages |
+| `/documents` | `GET` | API Key / Cookie | 10/min | Lists indexed documents and chunk counts from Qdrant |
+| `/documents/upload` | `POST` | API Key / Cookie | 5/min | Uploads and indexes `.pdf` or `.txt` (max 10 MB) |
+| `/documents/{id}` | `DELETE` | API Key / Cookie | 10/min | Deletes all Qdrant vectors for a `document_id` |
+| `/rag/ask` | `POST` | API Key / Cookie | 5/min | Runs RAG retrieval + Gemini grounded generation |
+| `/evaluation/dataset` | `GET` | API Key / Cookie | 10/min | Returns the 3-sample evaluation benchmark dataset |
+| `/evaluation/run` | `POST` | API Key / Cookie | 5/min | Runs retrieval metrics & optional Gemini quality judges |
+
+</details>
+
+---
+
+<div align="center">
+
+### `09 // TECHNOLOGY MATRIX`
+
+</div>
+
+| LAYER | TECHNOLOGIES |
+|:---|:---|
+| **Frontend** | React 19, Vite 8, Redux Toolkit, React Router 7, Axios, Tailwind CSS v4, Lucide Icons, Recharts, `react-markdown` + `remark-gfm` |
+| **Backend** | Python 3.11, FastAPI 0.168, Uvicorn, Pydantic v2 & `pydantic-settings`, SQLAlchemy 2.1 (`psycopg`), `slowapi`, `itsdangerous`, `pypdf` |
+| **AI / ML** | Google GenAI SDK (`google-genai`), `sentence-transformers` (`all-MiniLM-L6-v2`), PyTorch (CPU), HuggingFace `transformers`, `scikit-learn` |
+| **Databases** | PostgreSQL 17 (logs, metrics, Playground conversations), Qdrant (384-d Cosine vector store) |
+| **Infrastructure & QA** | Docker, Docker Compose, Pytest (22 test modules), Ruff, Black, ESLint |
+
+---
+
+<div align="center">
+
+### `10 // PROJECT DIRECTORY`
+
+</div>
 
 ```text
 AI-Engineering-Lab/
+│
 ├── app/
 │   ├── main.py                         # FastAPI app, middleware, CORS, /health, /metrics, routers
 │   ├── config.py                       # Pydantic Settings & environment validation
@@ -116,69 +353,52 @@ AI-Engineering-Lab/
 │   ├── exceptions.py                   # Application & global exception handlers
 │   ├── logger.py                       # JSON formatter (console + rotating file handler)
 │   ├── metrics.py                      # Thread-safe in-memory metrics helper
-│   ├── prompts/
-│   │   └── templates.py                # Difficulty-aware tutor prompt builder
-│   ├── routes/
-│   │   ├── ai_routes.py                # POST /ai
-│   │   ├── auth_routes.py              # POST /auth/login, POST /auth/logout
-│   │   ├── dashboard_routes.py         # GET /dashboard/activity
-│   │   ├── history_routes.py           # GET /history
-│   │   └── playground_routes.py        # /playground/generate & /playground/conversations/*
-│   ├── services/
-│   │   ├── gemini_service.py           # Async Gemini client for structured AI responses
-│   │   ├── dashboard_auth_service.py   # Password verification & timed session tokens
-│   │   ├── dashboard_session_service.py# Cookie validation & session fingerprinting
-│   │   └── playground_conversation_service.py
+│   ├── prompts/templates.py            # Difficulty-aware tutor prompt builder
+│   ├── routes/                         # ai_routes, auth_routes, dashboard_routes, history_routes, playground_routes
+│   ├── services/                       # gemini_service, dashboard_auth/session, playground_conversation
 │   └── rag/
-│       ├── routes.py                   # /documents, /documents/upload, /documents/{id}, /rag/ask
-│       ├── services/
-│       │   ├── collection_service.py   # Qdrant collection creation & check
-│       │   ├── document_service.py     # PDF & TXT text extraction
-│       │   ├── embedding_service.py    # all-MiniLM-L6-v2 embedding generation
-│       │   ├── ingestion_service.py    # Extract -> hash -> chunk -> embed -> store
-│       │   ├── qdrant_service.py       # QdrantClient wrapper
-│       │   ├── retrieval_service.py    # Semantic search & deduplication
-│       │   ├── context_builder_service.py
-│       │   ├── vector_store_service.py # Upsert, delete, and list documents in Qdrant
-│       │   ├── rag_gemini_service.py   # Async Gemini calls for RAG & evaluation
-│       │   └── rag_pipeline.py         # End-to-end RAG orchestration
-│       ├── utils/
-│       │   ├── document_hash.py        # SHA-256 document hashing
-│       │   ├── text_chunker.py         # Sentence-boundary-aware text chunker
-│       │   └── rag_prompt.py           # Prompt-injection-aware RAG prompt builder
-│       └── evaluation/
-│           ├── dataset.py              # 3-sample benchmark dataset
-│           ├── evaluator.py            # Gemini relevance & faithfulness judges
-│           ├── metrics.py              # Precision@K, Recall@K, MRR
-│           ├── service.py              # Evaluation runner & summary aggregation
-│           └── routes.py               # GET /evaluation/dataset, POST /evaluation/run
+│       ├── routes.py                   # /documents*, /rag/ask
+│       ├── services/                   # collection, document, embedding, ingestion, qdrant, retrieval, vector_store, rag_pipeline
+│       ├── utils/                      # document_hash, text_chunker, rag_prompt
+│       └── evaluation/                 # dataset (3 samples), evaluator, metrics, service, routes
+│
+├── docs/
+│   ├── assets/                         # Animated 3D retro-arcade SVGs for README
+│   └── architecture.md                 # Detailed system architecture & data flows
+│
 ├── frontend/
 │   ├── src/
-│   │   ├── app/                        # Router, lazy pages, Redux store
-│   │   ├── components/                 # Layout, UI primitives, 3D visuals
+│   │   ├── app/                        # Router, lazyPages, Redux store
+│   │   ├── components/                 # Layout, UI primitives, 3D (ArcadeMachine, FloatingCoin, PixelParticles)
 │   │   ├── features/                   # Auth, Dashboard, Playground, RAG, Knowledge Base, Evaluation, Analytics, Settings
 │   │   └── services/                   # Axios client (VITE_API_BASE_URL), auth & dashboard services
 │   ├── package.json
 │   └── vite.config.js
+│
 ├── scripts/                            # Manual PostgreSQL table & column migration helpers
-├── tests/                              # Pytest suite (22 test modules + sample documents)
-├── .env.example                        # Environment variable template (placeholders only)
+├── tests/                              # 22 Pytest modules + sample documents
+├── .env.example                        # Placeholder-only environment template
+├── .gitignore
+├── .dockerignore
 ├── Dockerfile                          # Python 3.11-slim API container
 ├── docker-compose.yml                  # api (:8001->8000), db (postgres:17-alpine), qdrant
-└── requirements.txt                    # Python dependencies
+├── requirements.txt                    # Python dependencies
+└── README.md
 ```
 
 ---
 
-## Local Setup (Windows PowerShell)
+<div align="center">
 
-### Prerequisites
-- Python 3.11+
-- Node.js 20+ and npm (for the React frontend)
-- Docker Desktop (to run PostgreSQL 17 and Qdrant locally)
-- A Google Gemini API key
+<img src="docs/assets/arcade-coin-divider.svg" alt="Spinning AI Token Divider" width="100%" />
 
-### 1. Create and Activate the Python Virtual Environment
+### `11 // DEPLOYMENT PROTOCOL`
+
+`INITIALIZE AI ENGINEERING LAB LOCALLY (WINDOWS POWERSHELL)`
+
+</div>
+
+**STEP 01 — Create and activate the Python virtual environment**
 
 ```powershell
 python -m venv .venv
@@ -186,48 +406,20 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### 2. Configure Environment Variables
+**STEP 02 — Configure environment variables from [`.env.example`](.env.example)**
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Edit `.env` and fill in your `GEMINI_API_KEY`, `API_SECRET_KEY`, `DASHBOARD_PASSWORD`, `SESSION_SECRET_KEY`, and `POSTGRES_PASSWORD`. Keep `POSTGRES_HOST=localhost` and `QDRANT_HOST=localhost` for local development.
+Edit `.env` and fill in `GEMINI_API_KEY`, `API_SECRET_KEY`, `DASHBOARD_PASSWORD`, `SESSION_SECRET_KEY`, and `POSTGRES_PASSWORD`. Keep `POSTGRES_HOST=localhost` and `QDRANT_HOST=localhost` for local runs.
 
-### 3. Start PostgreSQL and Qdrant
+<details>
+<summary><strong>[ EXPAND ENV // VIEW ALL VARIABLES IN app/config.py ]</strong></summary>
 
-```powershell
-docker compose up -d db qdrant
-```
+<br/>
 
-### 4. Initialize Database Tables and Qdrant Collection
-
-The application does not auto-create tables or the Qdrant collection on startup. Initialize them before sending API requests:
-
-```powershell
-python -c "from app.database import Base, engine; import app.models; Base.metadata.create_all(bind=engine)"
-python -c "from app.rag.services.qdrant_service import qdrant_service; qdrant_service.initialize(); from app.rag.services.collection_service import collection_service; collection_service.client = qdrant_service.client; collection_service.create_collection()"
-```
-
-### 5. Start the FastAPI Backend
-
-The frontend defaults to `http://localhost:8001` (`VITE_API_BASE_URL`), so run Uvicorn on port `8001`:
-
-```powershell
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8001
-```
-
-Once running, interactive API docs are available (when `APP_ENV` is not `production`) at:
-- Swagger UI: `http://127.0.0.1:8001/docs`
-- ReDoc: `http://127.0.0.1:8001/redoc`
-
----
-
-## Environment Variables
-
-All configuration is loaded via `app/config.py` (`pydantic-settings`) from `.env`. See [`.env.example`](.env.example) for the full template:
-
-| Variable | Purpose | Default / Example |
+| VARIABLE | PURPOSE | DEFAULT / EXAMPLE |
 |---|---|---|
 | `GEMINI_API_KEY` | Google Gemini API key | *Required* |
 | `GEMINI_MODEL` | Gemini model identifier | `gemini-3.5-flash-lite` |
@@ -248,37 +440,32 @@ All configuration is loaded via `app/config.py` (`pydantic-settings`) from `.env
 | `DEBUG` | FastAPI debug flag | `False` |
 | `LOG_LEVEL` | `DEBUG`, `INFO`, `WARNING`, `ERROR`, or `CRITICAL` | `INFO` |
 
----
+</details>
 
-## Docker Startup
-
-`docker-compose.yml` defines three services: `api` (mapped to host port `8001`), `db` (`postgres:17-alpine` on `5432`), and `qdrant` (`qdrant/qdrant:latest` on `6333`/`6334`), with persistent volumes `postgres_data` and `qdrant_data`.
+**STEP 03 — Start PostgreSQL and Qdrant via Docker Compose**
 
 ```powershell
-Copy-Item .env.example .env
-# Edit .env with your secrets before starting
-docker compose up --build -d
+docker compose up -d db qdrant
 ```
 
-Initialize PostgreSQL tables and the Qdrant collection inside the running `api` container on first startup:
+**STEP 04 — Initialize PostgreSQL tables and the Qdrant collection**
+
+*(Required on fresh volumes because the app does not auto-create tables or collections on startup.)*
 
 ```powershell
-docker compose exec api python -c "from app.database import Base, engine; import app.models; Base.metadata.create_all(bind=engine)"
-docker compose exec api python -c "from app.rag.services.qdrant_service import qdrant_service; qdrant_service.initialize(); from app.rag.services.collection_service import collection_service; collection_service.client = qdrant_service.client; collection_service.create_collection()"
+python -c "from app.database import Base, engine; import app.models; Base.metadata.create_all(bind=engine)"
+python -c "from app.rag.services.qdrant_service import qdrant_service; qdrant_service.initialize(); from app.rag.services.collection_service import collection_service; collection_service.client = qdrant_service.client; collection_service.create_collection()"
 ```
 
-Check container status and stop safely (without `-v`, preserving database and vector volumes):
+**STEP 05 — Start the FastAPI backend (port `8001`)**
 
 ```powershell
-docker compose ps
-docker compose down
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8001
 ```
 
-> **Note:** `docker-compose.yml` serves only the backend API and databases; run the React frontend separately via Vite (see below).
+Interactive API docs (when `APP_ENV` != `production`): `http://127.0.0.1:8001/docs` and `http://127.0.0.1:8001/redoc`
 
----
-
-## Frontend Development
+**STEP 06 — Launch the React frontend**
 
 ```powershell
 cd frontend
@@ -286,110 +473,124 @@ npm install
 npm run dev
 ```
 
-- **Dev URL:** `http://localhost:5173` (pre-configured in FastAPI `CORSMiddleware` alongside `http://127.0.0.1:5173`).
+- **Dev URL:** `http://localhost:5173` (allowed in FastAPI `CORSMiddleware` alongside `http://127.0.0.1:5173`).
 - **API Base URL:** Optional override via `VITE_API_BASE_URL` in `frontend/.env` (no `frontend/.env.example` is required; defaults to `http://localhost:8001` in `frontend/src/services/api.js`).
-- **Other scripts:**
-  - `npm run build` — Builds production bundle into `frontend/dist/`
-  - `npm run lint` — Runs ESLint
+- **Additional frontend scripts:** `npm run build` (`frontend/dist/`) and `npm run lint`.
 
----
-
-## API Documentation & Endpoints
-
-All functional routers are mounted both at root (`/`) and under `/api/v1` (e.g., `/api/v1/ai`, `/api/v1/rag/ask`).
-
-| Endpoint | Method | Auth | Rate Limit | Description |
-|---|---|---|---|---|
-| `/` | `GET` | Public | 10/min | Root welcome response |
-| `/health` | `GET` | Public | 10/min | App status, environment, debug & Gemini config flags |
-| `/api/v1/status` | `GET` | Public | 10/min | API version (`1.3.0`) and operational status |
-| `/metrics` | `GET` | Public | 10/min | Aggregated request, latency, error, and status metrics from PostgreSQL |
-| `/message` | `POST` | Public | 10/min | Echoes message and character count |
-| `/auth/login` | `POST` | Password | 5/min | Verifies `DASHBOARD_PASSWORD` and sets `dashboard_session` cookie |
-| `/auth/logout` | `POST` | Public | 10/min | Clears `dashboard_session` cookie |
-| `/ai` | `POST` | `X-API-Key` | 5/min | Generates structured Gemini response & logs to PostgreSQL |
-| `/history` | `GET` | API Key or Cookie | 10/min | Paginated AI request history with `difficulty` and `topic` filters |
-| `/dashboard/activity` | `GET` | Cookie | 10/min | Recent activity feed (`limit` 1–50) |
-| `/playground/generate` | `POST` | Cookie | 5/min | Single-turn structured Playground generation |
-| `/playground/conversations` | `POST` | Cookie | 5/min | Creates a conversation with initial exchange |
-| `/playground/conversations` | `GET` | Cookie | 10/min | Lists conversations for the current session fingerprint |
-| `/playground/conversations/{id}` | `GET` | Cookie | 10/min | Retrieves full conversation messages |
-| `/playground/conversations/{id}/messages` | `POST` | Cookie | 5/min | Sends a contextual follow-up message |
-| `/playground/conversations/{id}` | `DELETE` | Cookie | 10/min | Deletes a conversation and its messages |
-| `/documents` | `GET` | API Key or Cookie | 10/min | Lists indexed documents and chunk counts from Qdrant |
-| `/documents/upload` | `POST` | API Key or Cookie | 5/min | Uploads and indexes a `.pdf` or `.txt` file (max 10 MB) |
-| `/documents/{id}` | `DELETE` | API Key or Cookie | 10/min | Deletes all Qdrant vectors for a `document_id` |
-| `/rag/ask` | `POST` | API Key or Cookie | 5/min | Runs RAG retrieval + Gemini grounded generation |
-| `/evaluation/dataset` | `GET` | API Key or Cookie | 10/min | Returns the 3-sample evaluation benchmark dataset |
-| `/evaluation/run` | `POST` | API Key or Cookie | 5/min | Runs retrieval metrics & optional Gemini quality evaluation |
-
----
-
-## Testing & Evaluation Results
-
-### Automated Test Suite
-
-The `tests/` directory contains **22 Pytest modules** covering configuration, security (`verify_api_key`, dual auth, expired cookies), logging, rate limiting, metrics, history pagination, Playground conversations, PDF/TXT text chunking, context building, Qdrant vector storage, RAG pipeline orchestration, and evaluation metrics/routes.
-
-Run the test suite locally:
+**Alternative: Run full backend stack in Docker (`api`, `db`, `qdrant`)**
 
 ```powershell
-.\.venv\Scripts\Activate.ps1
-pytest
+Copy-Item .env.example .env
+# Edit .env with your secrets before starting
+docker compose up --build -d
+docker compose exec api python -c "from app.database import Base, engine; import app.models; Base.metadata.create_all(bind=engine)"
+docker compose exec api python -c "from app.rag.services.qdrant_service import qdrant_service; qdrant_service.initialize(); from app.rag.services.collection_service import collection_service; collection_service.client = qdrant_service.client; collection_service.create_collection()"
 ```
 
-> Most unit and route tests mock external Gemini and Qdrant calls or use an in-memory SQLite database (`tests/conftest.py`) so they can run offline without live API quotas.
+Stop safely without deleting database or vector volumes:
 
-### RAG Evaluation Methodology (3 Benchmark Samples)
+```powershell
+docker compose ps
+docker compose down
+```
 
-The built-in evaluation pipeline (`app/rag/evaluation/`) is a **small-scale demonstration benchmark**, not a large-scale statistical benchmark:
+#### Boot sequence
 
-- **Dataset size:** [`app/rag/evaluation/dataset.py`](app/rag/evaluation/dataset.py) defines **exactly 3 benchmark samples**, each mapped to expected chunk `("test_document.txt", 0)` (corresponding to `tests/sample_documents/test_document.txt`).
-- **Retrieval metrics:** `Precision@K`, `Recall@K`, and `Mean Reciprocal Rank (MRR)` computed deterministically against expected `(document_name, chunk_index)` pairs.
-- **Optional LLM quality metrics:** When `include_quality_scores=True`, Gemini acts as an automated judge to score **Answer Relevance** (`0.0`–`1.0`) and **Answer Faithfulness** (`0.0`–`1.0`) against the retrieved context.
-- Because evaluation uses only **3 sample questions** over a single sample document, scores indicate basic pipeline correctness rather than broad domain generalization.
+```text
+[ BOOT SEQUENCE ]
 
----
+> LOADING PYTHON ENVIRONMENT       [OK]
+> LOADING .ENV CONFIGURATION       [CONFIG REQUIRED]
+> STARTING POSTGRESQL & QDRANT     [OK]
+> INITIALIZING TABLES & COLLECTION [MANUAL INIT]
+> STARTING FASTAPI (:8001)         [READY]
+> LAUNCHING VITE FRONTEND (:5173)  [READY]
 
-## Screenshots
+> AI ENGINEERING LAB INITIALIZATION COMPLETE
+```
 
-> **Note:** Screenshots are placeholders—capture and add images from your local running UI under a `docs/screenshots/` folder before publishing if desired.
-
-| View | Placeholder |
-|---|---|
-| **Login & Session Gate** | `![Login Screen](docs/screenshots/login-placeholder.png)` |
-| **Dashboard & Live Metrics** | `![Dashboard](docs/screenshots/dashboard-placeholder.png)` |
-| **AI Playground (Multi-Turn)** | `![Playground](docs/screenshots/playground-placeholder.png)` |
-| **Knowledge Base & RAG Chat** | `![RAG Chat](docs/screenshots/rag-chat-placeholder.png)` |
-| **RAG Evaluation Runner** | `![Evaluation](docs/screenshots/evaluation-placeholder.png)` |
-| **Analytics & Request History** | `![Analytics](docs/screenshots/analytics-placeholder.png)` |
+<sub>The boot sequence above illustrates the local setup workflow rather than a live runtime status monitor.</sub>
 
 ---
 
-## Known Limitations & Future Improvements
+<div align="center">
 
-This repository is designed as a **learning and portfolio project** and is **not production-ready** as-is. Key limitations observed in the codebase include:
+### `12 // SECURITY PROTOCOL & KNOWN LIMITATIONS`
 
-1. **Security & Deployment Hardening Needed:**
-   - Session cookies set `secure=False` in `app/routes/auth_routes.py` for local HTTP development.
-   - `CORSMiddleware` in `app/main.py` hardcodes `http://localhost:5173` and `http://127.0.0.1:5173`.
-   - `GET /metrics` and `POST /message` are unauthenticated, and `docker-compose.yml` exposes PostgreSQL (`5432`) and Qdrant (`6333`/`6334`) ports without Qdrant API-key auth or a TLS reverse proxy.
-2. **Manual Schema & Collection Initialization:**
-   - No Alembic migration runner or startup `create_all()` / Qdrant `create_collection()` hook runs automatically on boot.
-3. **Ephemeral Playground Ownership:**
-   - `get_dashboard_session_fingerprint` hashes the per-login `dashboard_session` cookie token, so logging out or letting the 8-hour cookie expire creates a new fingerprint and hides earlier Playground conversations in the UI.
-4. **Rate Limiting vs. Dashboard Polling:**
-   - `SlowAPIMiddleware` applies a global `10 per minute` default limit across all endpoints, while the Dashboard polls 4 endpoints every 30 seconds (8 req/min), so rapid tab switching can trigger HTTP `429`.
-5. **Sync I/O in Async Routes & Model Cold-Start:**
-   - Qdrant queries, `SentenceTransformer` CPU inference, and `pypdf` parsing run synchronously inside `async def` routes, and `all-MiniLM-L6-v2` downloads on first embedding call if not cached.
-6. **Small Evaluation Benchmark:**
-   - Expanding `EVALUATION_DATASET` beyond the 3 current samples and adding persisted evaluation history would make quality tracking more robust.
+</div>
+
+**Implemented Security Controls:**
+- Secrets loaded via Pydantic `SecretStr` from `.env` (excluded via `.gitignore` and `.dockerignore`).
+- Constant-time verification (`secrets.compare_digest`) for `X-API-Key` and `DASHBOARD_PASSWORD`.
+- Signed `itsdangerous` session cookies (`HttpOnly`, `SameSite=Lax`, 8-hour TTL).
+- `slowapi` rate limiting (`5/minute` on AI, login, upload, RAG, and evaluation endpoints; `10/minute` default).
+- Swagger/ReDoc automatically disabled when `APP_ENV=production`.
+- Untrusted-data isolation prompts in `templates.py` and `rag_prompt.py`.
+
+**Known Limitations (Portfolio / Learning Scope — Not Production-Ready):**
+1. **Local dev security defaults:** `auth_routes.py` sets `secure=False` on cookies; `app/main.py` hardcodes localhost CORS; `GET /metrics` and `POST /message` are unauthenticated; `docker-compose.yml` exposes DB/Qdrant ports without Qdrant API-key auth or TLS.
+2. **Manual initialization:** No Alembic migration runner or automatic startup table/collection creation.
+3. **Ephemeral Playground ownership:** `session_fingerprint` hashes the per-login `dashboard_session` token, so re-logging in creates a new fingerprint and hides older Playground threads in the UI.
+4. **Rate limit vs. Dashboard polling:** Global `10/minute` default can trigger HTTP `429` when navigating while the Dashboard polls 4 endpoints every 30 seconds.
+5. **Sync I/O in async routes & cold-start weights:** Qdrant queries, `SentenceTransformer` inference, and `pypdf` parsing run synchronously inside `async def` handlers, and `all-MiniLM-L6-v2` downloads on first call if not cached.
+6. **Small evaluation dataset:** `EVALUATION_DATASET` covers 3 sample questions on `test_document.txt`.
+
+**Never commit `.env`, `frontend/.env`, or real API keys to the repository.**
 
 ---
 
-## Author
+<div align="center">
 
-**Yuva Raj**
-- GitHub: [@Yuvaraj471](https://github.com/Yuvaraj471)
+### `13 // DEVELOPMENT ROADMAP`
 
-*(No LinkedIn profile is listed in the existing project configuration.)*
+</div>
+
+| DEVELOPMENT AREA | STATUS |
+|:---|:---:|
+| FastAPI backend & versioned `/api/v1` API | COMPLETE |
+| Structured Gemini AI integration | COMPLETE |
+| Multi-turn Playground & PostgreSQL history | COMPLETE |
+| PDF/TXT ingestion, chunking & `all-MiniLM-L6-v2` embeddings | COMPLETE |
+| Qdrant vector storage & semantic RAG pipeline | COMPLETE |
+| RAG retrieval & Gemini quality evaluation | COMPLETE |
+| React 19 + Vite 3D retro-arcade dashboard UI | COMPLETE |
+| `X-API-Key` & `HttpOnly` cookie authentication | COMPLETE |
+| Docker Compose (`api`, `db`, `qdrant`) | COMPLETE |
+| Automated Alembic migrations & startup Qdrant init | PLANNED |
+| Configurable CORS, `Secure` cookies & Qdrant API key | PLANNED |
+| Async offloading & pre-cached embedding weights | PLANNED |
+| Persistent user identity & token revocation | PLANNED |
+| Expanded RAG evaluation benchmark dataset | PLANNED |
+| Reverse proxy (TLS + static frontend serving) | PLANNED |
+
+<sub>Feature implementation demonstrates full-stack AI engineering workflows in a portfolio setting and does not imply production validation.</sub>
+
+---
+
+<div align="center">
+
+### `14 // THE DEVELOPER BEHIND THE SYSTEM`
+
+<img src="https://img.shields.io/badge/DEVELOPER-YUVARAJ_D-FF6B00?style=for-the-badge&logo=github&logoColor=black" />
+
+# YUVARAJ D
+
+`AI & DS STUDENT` • `AI ENTHUSIAST` • `STARTUP FOUNDER`
+
+Building practical AI systems that connect LLMs, vector search, and full-stack software engineering.
+
+<br/>
+
+[![GitHub](https://img.shields.io/badge/GITHUB-Yuvaraj471-111111?style=for-the-badge&logo=github&logoColor=FF6B00)](https://github.com/Yuvaraj471)
+
+[![LinkedIn](https://img.shields.io/badge/LINKEDIN-CONNECT-FF6B00?style=for-the-badge&logo=linkedin&logoColor=black)](https://www.linkedin.com/in/yuvaraj-d-96a105398/)
+
+<br/>
+
+<img src="docs/assets/arcade-footer.svg" alt="AI Engineering Lab Retro Arcade Footer" width="100%" />
+
+### `BUILD. MEASURE. ENGINEER.`
+
+**YUVARAJ.EXE // QUEST IN PROGRESS**
+
+</div>

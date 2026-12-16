@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 190" width="880" height="190" role="img" aria-label="Animated RAG Pipeline HUD">
+  <defs>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.5" result="b" />
+      <feMerge>
+        <feMergeNode in="b" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect x="2" y="2" width="876" height="186" rx="12" fill="#0C0C0E" stroke="#FF6B00" stroke-opacity="0.5" stroke-width="2" />
+  <text x="24" y="28" font-family="Consolas, monospace" font-size="11" font-weight="bold" fill="#FFAA00" letter-spacing="2">STAGE_SELECT // LIVE VECTOR &amp; LLM DATA PIPELINE</text>
+
+  <!-- Connecting Pipeline Rail -->
+  <line x1="95" y1="102" x2="785" y2="102" stroke="#3B2412" stroke-width="4" />
+  <!-- Animated Data Packet Traveling Across All 5 Stages -->
+  <rect x="95" y="98" width="24" height="8" rx="3" fill="#FF6B00" filter="url(#glow)">
+    <animate attributeName="x" values="80;775" dur="3.6s" repeatCount="indefinite" />
+  </rect>
+  <rect x="95" y="99" width="12" height="6" rx="2" fill="#FFF1D6">
+    <animate attributeName="x" values="86;781" dur="3.6s" repeatCount="indefinite" />
+  </rect>
+
+  <!-- 5 Isometric 3D Stage Blocks -->
+  <!-- Stage 1 -->
+  <g transform="translate(26, 54)">
+    <rect x="5" y="5" width="142" height="96" rx="8" fill="#FF6B00" fill-opacity="0.16" />
+    <rect x="0" y="0" width="142" height="96" rx="8" fill="#151518" stroke="#FF6B00" stroke-width="1.5" />
+    <circle cx="126" cy="16" r="4" fill="#FF6B00">
+      <animate attributeName="opacity" values="1;0.2;1" dur="3.6s" begin="0s" repeatCount="indefinite" />
+    </circle>
+    <text x="14" y="22" font-family="Consolas, monospace" font-size="10" font-weight="bold" fill="#FF6B00">STAGE 01</text>
+    <text x="14" y="46" font-family="Consolas, monospace" font-size="12" font-weight="900" fill="#FFF1D6">INGEST</text>
+    <text x="14" y="64" font-family="Consolas, monospace" font-size="9.5" fill="#A1A1AA">PDF / TXT &lt;= 10MB</text>
+    <text x="14" y="80" font-family="Consolas, monospace" font-size="9.5" fill="#FFAA00">SHA-256 HASH</text>
+  </g>
+
+  <!-- Stage 2 -->
+  <g transform="translate(198, 54)">
+    <rect x="5" y="5" width="142" height="96" rx="8" fill="#FF6B00" fill-opacity="0.16" />
+    <rect x="0" y="0" width="142" height="96" rx="8" fill="#151518" stroke="#FFAA00" stroke-width="1.5" />
+    <circle cx="126" cy="16" r="4" fill="#FFAA00">
+      <animate attributeName="opacity" values="1;0.2;1" dur="3.6s" begin="0.7s" repeatCount="indefinite" />
+    </circle>
+    <text x="14" y="22" font-family="Consolas, monospace" font-size="10" font-weight="bold" fill="#FFAA00">STAGE 02</text>
+    <text x="14" y="46" font-family="Consolas, monospace" font-size="12" font-weight="900" fill="#FFF1D6">CHUNK</text>
+    <text x="14" y="64" font-family="Consolas, monospace" font-size="9.5" fill="#A1A1AA">500 CHARS / CHUNK</text>
+    <text x="14" y="80" font-family="Consolas, monospace" font-size="9.5" fill="#FFAA00">100 OVERLAP</text>
+  </g>
+
+  <!-- Stage 3 -->
+  <g transform="translate(370, 54)">
+    <rect x="5" y="5" width="142" height="96" rx="8" fill="#FF6B00" fill-opacity="0.16" />
+    <rect x="0" y="0" width="142" height="96" rx="8" fill="#151518" stroke="#FF6B00" stroke-width="1.5" />
+    <circle cx="126" cy="16" r="4" fill="#FF6B00">
+      <animate attributeName="opacity" values="1;0.2;1" dur="3.6s" begin="1.4s" repeatCount="indefinite" />
+    </circle>
+    <text x="14" y="22" font-family="Consolas, monospace" font-size="10" font-weight="bold" fill="#FF6B00">STAGE 03</text>
+    <text x="14" y="46" font-family="Consolas, monospace" font-size="12" font-weight="900" fill="#FFF1D6">EMBED</text>
+    <text x="14" y="64" font-family="Consolas, monospace" font-size="9.5" fill="#A1A1AA">ALL-MINILM-L6-V2</text>
+    <text x="14" y="80" font-family="Consolas, monospace" font-size="9.5" fill="#FFAA00">384-D NORMALIZED</text>
+  </g>
+
+  <!-- Stage 4 -->
+  <g transform="translate(542, 54)">
+    <rect x="5" y="5" width="142" height="96" rx="8" fill="#FF6B00" fill-opacity="0.16" />
+    <rect x="0" y="0" width="142" height="96" rx="8" fill="#151518" stroke="#FFAA00" stroke-width="1.5" />
+    <circle cx="126" cy="16" r="4" fill="#FFAA00">
+      <animate attributeName="opacity" values="1;0.2;1" dur="3.6s" begin="2.1s" repeatCount="indefinite" />
+    </circle>
+    <text x="14" y="22" font-family="Consolas, monospace" font-size="10" font-weight="bold" fill="#FFAA00">STAGE 04</text>
+    <text x="14" y="46" font-family="Consolas, monospace" font-size="12" font-weight="900" fill="#FFF1D6">QDRANT</text>
+    <text x="14" y="64" font-family="Consolas, monospace" font-size="9.5" fill="#A1A1AA">COSINE THRESH 0.30</text>
+    <text x="14" y="80" font-family="Consolas, monospace" font-size="9.5" fill="#FFAA00">MAX 5 CHUNKS</text>
+  </g>
+
+  <!-- Stage 5 -->
+  <g transform="translate(714, 54)">
+    <rect x="5" y="5" width="142" height="96" rx="8" fill="#FF6B00" fill-opacity="0.16" />
+    <rect x="0" y="0" width="142" height="96" rx="8" fill="#151518" stroke="#FF6B00" stroke-width="1.5" />
+    <circle cx="126" cy="16" r="4" fill="#22C55E">
+      <animate attributeName="opacity" values="1;0.2;1" dur="3.6s" begin="2.8s" repeatCount="indefinite" />
+    </circle>
+    <text x="14" y="22" font-family="Consolas, monospace" font-size="10" font-weight="bold" fill="#FF6B00">STAGE 05</text>
+    <text x="14" y="46" font-family="Consolas, monospace" font-size="12" font-weight="900" fill="#FFF1D6">SYNTHESIZE</text>
+    <text x="14" y="64" font-family="Consolas, monospace" font-size="9.5" fill="#A1A1AA">GEMINI TEMP 0.2</text>
+    <text x="14" y="80" font-family="Consolas, monospace" font-size="9.5" fill="#22C55E">CITED + EVALUATED</text>
+  </g>
+
+  <text x="440" y="174" text-anchor="middle" font-family="Consolas, monospace" font-size="10" fill="#FFAA00" letter-spacing="1.5">CONTEXT CAP: 12,000 CHARS // PROMPT-INJECTION GUARDED // EVALUATED WITH P@K, R@K, MRR</text>
+</svg>

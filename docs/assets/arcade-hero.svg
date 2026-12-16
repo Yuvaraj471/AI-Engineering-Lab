@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" width="880" height="300" role="img" aria-label="AI Engineering Lab 3D Retro Arcade Workstation">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#09090B" />
+      <stop offset="100%" stop-color="#14110F" />
+    </linearGradient>
+    <linearGradient id="floorGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF6B00" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#FF6B00" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="crtGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1B130C" />
+      <stop offset="100%" stop-color="#0B0B0D" />
+    </linearGradient>
+    <filter id="neonOrange" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <pattern id="scanlines" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="2" fill="#000000" fill-opacity="0.24" />
+    </pattern>
+    <clipPath id="crtClip">
+      <rect x="336" y="88" width="176" height="92" rx="6" />
+    </clipPath>
+  </defs>
+
+  <!-- Outer Frame -->
+  <rect x="2" y="2" width="876" height="296" rx="14" fill="url(#bgGrad)" stroke="#FF6B00" stroke-opacity="0.45" stroke-width="2" />
+  <rect x="10" y="10" width="860" height="280" rx="10" fill="none" stroke="#FFAA00" stroke-opacity="0.16" stroke-width="1" />
+
+  <!-- 3D Perspective Grid Floor -->
+  <g opacity="0.5">
+    <path d="M 10 242 L 870 242 L 870 290 L 10 290 Z" fill="url(#floorGlow)" opacity="0.22" />
+    <line x1="10" y1="242" x2="870" y2="242" stroke="#FF6B00" stroke-opacity="0.55" stroke-width="1.2" />
+    <line x1="10" y1="255" x2="870" y2="255" stroke="#FF6B00" stroke-opacity="0.32" stroke-width="1" />
+    <line x1="10" y1="272" x2="870" y2="272" stroke="#FF6B00" stroke-opacity="0.2" stroke-width="1" />
+    <!-- Perspective grid rays -->
+    <line x1="440" y1="242" x2="60" y2="290" stroke="#FF6B00" stroke-opacity="0.3" stroke-width="1" />
+    <line x1="440" y1="242" x2="180" y2="290" stroke="#FF6B00" stroke-opacity="0.3" stroke-width="1" />
+    <line x1="440" y1="242" x2="310" y2="290" stroke="#FF6B00" stroke-opacity="0.3" stroke-width="1" />
+    <line x1="440" y1="242" x2="440" y2="290" stroke="#FF6B00" stroke-opacity="0.35" stroke-width="1" />
+    <line x1="440" y1="242" x2="570" y2="290" stroke="#FF6B00" stroke-opacity="0.3" stroke-width="1" />
+    <line x1="440" y1="242" x2="700" y2="290" stroke="#FF6B00" stroke-opacity="0.3" stroke-width="1" />
+    <line x1="440" y1="242" x2="820" y2="290" stroke="#FF6B00" stroke-opacity="0.3" stroke-width="1" />
+  </g>
+
+  <!-- Floating Pixel Particles -->
+  <g>
+    <rect x="70" y="65" width="6" height="6" fill="#FF6B00">
+      <animate attributeName="y" values="65;50;65" dur="3.8s" repeatCount="indefinite" />
+      <animate attributeName="opacity" values="0.9;0.35;0.9" dur="3.8s" repeatCount="indefinite" />
+    </rect>
+    <rect x="190" y="195" width="5" height="5" fill="#FFAA00">
+      <animate attributeName="y" values="195;178;195" dur="4.4s" repeatCount="indefinite" />
+    </rect>
+    <rect x="265" y="45" width="4" height="4" fill="#FFF1D6">
+      <animate attributeName="y" values="45;33;45" dur="3.3s" repeatCount="indefinite" />
+    </rect>
+    <rect x="615" y="48" width="6" height="6" fill="#FFAA00">
+      <animate attributeName="y" values="48;34;48" dur="4.1s" repeatCount="indefinite" />
+    </rect>
+    <rect x="785" y="75" width="5" height="5" fill="#FF6B00">
+      <animate attributeName="y" values="75;60;75" dur="3.6s" repeatCount="indefinite" />
+    </rect>
+    <rect x="680" y="205" width="4" height="4" fill="#FFF1D6">
+      <animate attributeName="y" values="205;190;205" dur="4.7s" repeatCount="indefinite" />
+    </rect>
+  </g>
+
+  <!-- LEFT: Spinning 3D AI Token Coin (inspired by FloatingCoin.jsx) -->
+  <g transform="translate(145, 138)">
+    <!-- Shadow on floor -->
+    <ellipse cx="0" cy="96" rx="34" ry="7" fill="#FF6B00" fill-opacity="0.22">
+      <animate attributeName="rx" values="34;20;34" dur="3.2s" repeatCount="indefinite" />
+    </ellipse>
+    <!-- Floating & 3D Y-axis spin simulation -->
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0,0;0,-8;0,0" dur="3s" repeatCount="indefinite" />
+      <g filter="url(#neonOrange)">
+        <animateTransform attributeName="transform" type="scale" values="1,1;0.18,1;1,1" dur="3.2s" repeatCount="indefinite" />
+        <!-- Coin Edge / 3D Thickness -->
+        <circle cx="4" cy="0" r="40" fill="#B84700" stroke="#FFAA00" stroke-width="1.5" />
+        <!-- Coin Face -->
+        <circle cx="0" cy="0" r="40" fill="#151515" stroke="#FF6B00" stroke-width="3" />
+        <circle cx="0" cy="0" r="31" fill="#0D0D0D" stroke="#FFAA00" stroke-width="1.5" stroke-dasharray="4 3" />
+        <!-- Pixel Corner Accents -->
+        <rect x="-3" y="-26" width="6" height="4" fill="#FFAA00" />
+        <rect x="-3" y="22" width="6" height="4" fill="#FFAA00" />
+        <rect x="-26" y="-3" width="4" height="6" fill="#FF6B00" />
+        <rect x="22" y="-3" width="4" height="6" fill="#FF6B00" />
+        <!-- Pixelated 'AI' Emblem -->
+        <g fill="#FFF1D6">
+          <rect x="-17" y="-12" width="5" height="24" />
+          <rect x="-12" y="-12" width="7" height="5" />
+          <rect x="-5" y="-12" width="5" height="24" />
+          <rect x="-12" y="-2" width="7" height="5" />
+          <rect x="7" y="-12" width="11" height="5" />
+          <rect x="10" y="-7" width="5" height="14" />
+          <rect x="7" y="7" width="11" height="5" />
+        </g>
+      </g>
+    </g>
+    <text x="0" y="64" text-anchor="middle" font-family="Consolas, monospace" font-size="10" font-weight="bold" fill="#FFAA00" letter-spacing="2">INSERT COIN</text>
+  </g>
+
+  <!-- CENTER: 3D Isometric Retro Arcade Cabinet (inspired by ArcadeMachine.jsx) -->
+  <g transform="translate(0, 0)">
+    <!-- Cabinet 3D Side Extrusion (Right Depth Panel) -->
+    <polygon points="532,38 562,54 562,256 532,248" fill="#18120E" stroke="#FF6B00" stroke-opacity="0.55" stroke-width="1.5" />
+    <polygon points="316,38 346,24 562,54 532,38" fill="#231912" stroke="#FF6B00" stroke-opacity="0.45" stroke-width="1.5" />
+
+    <!-- Cabinet Front Body -->
+    <rect x="316" y="38" width="216" height="210" rx="8" fill="#141416" stroke="#FF6B00" stroke-width="2" filter="url(#neonOrange)" />
+
+    <!-- Marquee Header -->
+    <rect x="328" y="46" width="192" height="28" rx="4" fill="#1F1208" stroke="#FFAA00" stroke-width="1.5" />
+    <text x="424" y="64" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="900" fill="#FFF1D6" letter-spacing="2.2">AI ENGINEERING LAB</text>
+
+    <!-- CRT Monitor Bezel -->
+    <rect x="330" y="82" width="188" height="104" rx="8" fill="#0B0B0D" stroke="#FF6B00" stroke-opacity="0.7" stroke-width="1.5" />
+    <rect x="336" y="88" width="176" height="92" rx="6" fill="url(#crtGlow)" />
+
+    <!-- CRT Animated Screen Content -->
+    <g clip-path="url(#crtClip)">
+      <!-- Glowing Grid inside CRT -->
+      <line x1="336" y1="114" x2="512" y2="114" stroke="#FF6B00" stroke-opacity="0.18" />
+      <line x1="336" y1="142" x2="512" y2="142" stroke="#FF6B00" stroke-opacity="0.18" />
+      <line x1="395" y1="88" x2="395" y2="180" stroke="#FF6B00" stroke-opacity="0.15" />
+      <line x1="454" y1="88" x2="454" y2="180" stroke="#FF6B00" stroke-opacity="0.15" />
+
+      <!-- Rotating Active Channel Text -->
+      <text x="348" y="106" font-family="Consolas, monospace" font-size="9" font-weight="bold" fill="#FFAA00" letter-spacing="1.5">SYSTEM // READY</text>
+
+      <!-- Animated Equalizer / Telemetry Bars -->
+      <rect x="352" y="138" width="10" height="28" fill="#FF6B00">
+        <animate attributeName="height" values="12;32;18;28;12" dur="1.8s" repeatCount="indefinite" />
+        <animate attributeName="y" values="154;134;148;138;154" dur="1.8s" repeatCount="indefinite" />
+      </rect>
+      <rect x="368" y="128" width="10" height="38" fill="#FFAA00">
+        <animate attributeName="height" values="28;14;36;20;28" dur="2.1s" repeatCount="indefinite" />
+        <animate attributeName="y" values="138;152;130;146;138" dur="2.1s" repeatCount="indefinite" />
+      </rect>
+      <rect x="384" y="142" width="10" height="24" fill="#FF6B00">
+        <animate attributeName="height" values="16;34;12;30;16" dur="1.5s" repeatCount="indefinite" />
+        <animate attributeName="y" values="150;132;154;136;150" dur="1.5s" repeatCount="indefinite" />
+      </rect>
+
+      <!-- Status Modules -->
+      <text x="406" y="130" font-family="Consolas, monospace" font-size="10" font-weight="bold" fill="#FFF1D6">01: GEMINI CORE</text>
+      <text x="406" y="145" font-family="Consolas, monospace" font-size="10" font-weight="bold" fill="#FFAA00">02: QDRANT RAG</text>
+      <text x="406" y="160" font-family="Consolas, monospace" font-size="10" font-weight="bold" fill="#FF6B00">03: EVAL + PGSQL</text>
+
+      <!-- Moving CRT Scanline Beam -->
+      <rect x="336" y="88" width="176" height="8" fill="#FF6B00" fill-opacity="0.16">
+        <animate attributeName="y" values="84;180;84" dur="3.4s" repeatCount="indefinite" />
+      </rect>
+      <rect x="336" y="88" width="176" height="92" fill="url(#scanlines)" />
+    </g>
+
+    <!-- 3D Angled Control Deck (Joystick + Arcade Buttons) -->
+    <polygon points="316,192 532,192 544,216 304,216" fill="#1D1A18" stroke="#FF6B00" stroke-width="1.5" />
+    <!-- Joystick -->
+    <ellipse cx="352" cy="204" rx="12" ry="5" fill="#0B0B0D" stroke="#FFAA00" stroke-width="1" />
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="-10 352 204;12 352 204;-10 352 204" dur="2.6s" repeatCount="indefinite" />
+      <line x1="352" y1="204" x2="352" y2="186" stroke="#D4D4D8" stroke-width="3" stroke-linecap="round" />
+      <circle cx="352" cy="184" r="6" fill="#FF6B00" stroke="#FFF1D6" stroke-width="1" />
+    </g>
+    <!-- Arcade Buttons -->
+    <ellipse cx="445" cy="202" rx="9" ry="5" fill="#FF6B00">
+      <animate attributeName="fill-opacity" values="1;0.45;1" dur="1.4s" repeatCount="indefinite" />
+    </ellipse>
+    <ellipse cx="472" cy="205" rx="9" ry="5" fill="#FFAA00">
+      <animate attributeName="fill-opacity" values="0.5;1;0.5" dur="1.4s" repeatCount="indefinite" />
+    </ellipse>
+    <ellipse cx="499" cy="202" rx="9" ry="5" fill="#FFF1D6">
+      <animate attributeName="fill-opacity" values="0.85;0.35;0.85" dur="1.9s" repeatCount="indefinite" />
+    </ellipse>
+
+    <!-- Coin Door -->
+    <rect x="386" y="222" width="76" height="22" rx="3" fill="#0D0D0F" stroke="#FF6B00" stroke-opacity="0.55" />
+    <rect x="394" y="228" width="10" height="10" rx="1" fill="#1C140D" stroke="#FFAA00" />
+    <text x="434" y="236" text-anchor="middle" font-family="Consolas, monospace" font-size="8" font-weight="bold" fill="#FF6B00">25c // AI</text>
+  </g>
+
+  <!-- RIGHT: 3D Isometric Telemetry HUD Card -->
+  <g transform="translate(610, 62)">
+    <!-- 3D Depth Shadow -->
+    <rect x="8" y="8" width="220" height="156" rx="8" fill="#FF6B00" fill-opacity="0.14" stroke="#FF6B00" stroke-opacity="0.3" />
+    <!-- Foreground HUD -->
+    <rect x="0" y="0" width="220" height="156" rx="8" fill="#121214" stroke="#FF6B00" stroke-width="1.5" />
+    <rect x="0" y="0" width="220" height="24" rx="8" fill="#1F1208" />
+    <text x="14" y="16" font-family="Consolas, monospace" font-size="10" font-weight="bold" fill="#FFAA00" letter-spacing="1.5">HUD // WORKBENCH SPECS</text>
+
+    <!-- Blinking Online Dot -->
+    <circle cx="204" cy="12" r="4" fill="#22C55E">
+      <animate attributeName="opacity" values="1;0.25;1" dur="1.3s" repeatCount="indefinite" />
+    </circle>
+
+    <text x="14" y="46" font-family="Consolas, monospace" font-size="10" fill="#FFF1D6">API ENGINE   : FASTAPI v1.3.0</text>
+    <text x="14" y="66" font-family="Consolas, monospace" font-size="10" fill="#FFAA00">LLM CORE     : GOOGLE GEMINI</text>
+    <text x="14" y="86" font-family="Consolas, monospace" font-size="10" fill="#FFF1D6">EMBEDDINGS   : MINILM-L6 (384D)</text>
+    <text x="14" y="106" font-family="Consolas, monospace" font-size="10" fill="#FFAA00">VECTOR STORE : QDRANT COSINE</text>
+    <text x="14" y="126" font-family="Consolas, monospace" font-size="10" fill="#FFF1D6">DATABASE     : POSTGRESQL 17</text>
+
+    <!-- Animated Progress Scanner -->
+    <rect x="14" y="138" width="192" height="6" rx="3" fill="#241911" />
+    <rect x="14" y="138" width="52" height="6" rx="3" fill="#FF6B00">
+      <animate attributeName="x" values="14;154;14" dur="2.8s" repeatCount="indefinite" />
+    </rect>
+  </g>
+</svg>

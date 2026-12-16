@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 148" width="880" height="148" role="img" aria-label="AI Engineering Lab Retro Arcade Footer">
+  <defs>
+    <pattern id="footerScan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="2" fill="#000000" fill-opacity="0.22" />
+    </pattern>
+  </defs>
+
+  <rect x="2" y="2" width="876" height="144" rx="12" fill="#0B0B0D" stroke="#FF6B00" stroke-opacity="0.55" stroke-width="2" />
+
+  <!-- Perspective Horizon Grid -->
+  <line x1="20" y1="104" x2="860" y2="104" stroke="#FF6B00" stroke-opacity="0.4" stroke-width="1.2" />
+  <line x1="20" y1="122" x2="860" y2="122" stroke="#FF6B00" stroke-opacity="0.22" stroke-width="1" />
+  <line x1="440" y1="104" x2="120" y2="144" stroke="#FF6B00" stroke-opacity="0.25" />
+  <line x1="440" y1="104" x2="280" y2="144" stroke="#FF6B00" stroke-opacity="0.25" />
+  <line x1="440" y1="104" x2="440" y2="144" stroke="#FF6B00" stroke-opacity="0.3" />
+  <line x1="440" y1="104" x2="600" y2="144" stroke="#FF6B00" stroke-opacity="0.25" />
+  <line x1="440" y1="104" x2="760" y2="144" stroke="#FF6B00" stroke-opacity="0.25" />
+
+  <!-- Floating Arcade Pixels -->
+  <rect x="64" y="34" width="6" height="6" fill="#FF6B00">
+    <animate attributeName="y" values="34;22;34" dur="3.4s" repeatCount="indefinite" />
+  </rect>
+  <rect x="810" y="38" width="6" height="6" fill="#FFAA00">
+    <animate attributeName="y" values="38;26;38" dur="4s" repeatCount="indefinite" />
+  </rect>
+  <rect x="130" y="76" width="4" height="4" fill="#FFF1D6">
+    <animate attributeName="opacity" values="1;0.2;1" dur="2.2s" repeatCount="indefinite" />
+  </rect>
+  <rect x="746" y="72" width="4" height="4" fill="#FFF1D6">
+    <animate attributeName="opacity" values="0.2;1;0.2" dur="2.2s" repeatCount="indefinite" />
+  </rect>
+
+  <!-- Main Arcade Sign-Off -->
+  <text x="440" y="40" text-anchor="middle" font-family="Consolas, monospace" font-size="11" font-weight="bold" fill="#FFAA00" letter-spacing="3">PLAYER 1 // YUVARAJ D // QUEST IN PROGRESS</text>
+  <text x="440" y="68" text-anchor="middle" font-family="Consolas, monospace" font-size="18" font-weight="900" fill="#FFF1D6" letter-spacing="2.5">AI ENGINEERING LAB // BUILD. MEASURE. ENGINEER.</text>
+
+  <!-- Blinking PRESS START Prompt -->
+  <text x="440" y="94" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="bold" fill="#FF6B00" letter-spacing="3">
+    &gt;&gt; INSERT COIN TO EXPLORE CODEBASE &lt;&lt;
+    <animate attributeName="opacity" values="1;0.25;1" dur="1.4s" repeatCount="indefinite" />
+  </text>
+
+  <!-- Scanline Sweep -->
+  <rect x="2" y="2" width="876" height="144" rx="12" fill="url(#footerScan)" />
+</svg>
