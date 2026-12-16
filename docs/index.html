@@ -1,0 +1,3025 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0D0D0D" />
+  <meta
+    name="description"
+    content="AI Engineering Lab — Retro-arcade full-stack AI & RAG engineering workbench built with FastAPI, Google Gemini, Qdrant, PostgreSQL, and React."
+  />
+  <title>AI Engineering Lab</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%230D0D0D'/%3E%3Ccircle cx='24' cy='24' r='19' fill='%23151515' stroke='%23FF6B00' stroke-width='3'/%3E%3Crect x='14' y='17' width='3' height='14' fill='%23FFF1D6'/%3E%3Crect x='17' y='17' width='4' height='3' fill='%23FFF1D6'/%3E%3Crect x='21' y='17' width='3' height='14' fill='%23FFF1D6'/%3E%3Crect x='17' y='23' width='4' height='3' fill='%23FFF1D6'/%3E%3Crect x='28' y='17' width='6' height='3' fill='%23FFF1D6'/%3E%3Crect x='30' y='20' width='3' height='8' fill='%23FFF1D6'/%3E%3Crect x='28' y='28' width='6' height='3' fill='%23FFF1D6'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root,
+    .dark {
+      --arcade-bg: #0D0D0D;
+      --arcade-panel: #151515;
+      --arcade-card: #1A1A1A;
+      --arcade-accent: #FF6B00;
+      --arcade-secondary: #FFAA00;
+      --arcade-highlight: #FFB347;
+      --arcade-text: #FFF1D6;
+      --arcade-text-bright: #FFFFFF;
+      --arcade-text-muted: #A3A3A3;
+      --arcade-border: #303030;
+      --green: #22C55E;
+      --green-soft: #4ADE80;
+      --red: #EF4444;
+      --red-soft: #F87171;
+      --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      border-color: var(--arcade-border);
+    }
+
+    html {
+      font-family: var(--font-sans);
+      color-scheme: dark;
+      background-color: var(--arcade-bg);
+      color: var(--arcade-text);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--arcade-bg);
+      color: var(--arcade-text);
+      line-height: 1.5;
+    }
+
+    h1, h2, h3, h4, p {
+      margin: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--arcade-accent);
+      outline-offset: 2px;
+    }
+
+    .font-mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Background Grid & CRT Scanlines (matching frontend/src/index.css) */
+    .arcade-grid-bg {
+      background-image:
+        linear-gradient(rgba(255, 107, 0, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 107, 0, 0.05) 1px, transparent 1px);
+      background-size: 32px 32px;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .arcade-scanlines {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 241, 214, 0.02) 0px,
+        rgba(255, 241, 214, 0.02) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .arcade-scanlines.is-hidden {
+      display: none;
+    }
+
+    .arcade-panel {
+      background-color: var(--arcade-panel);
+      border: 1px solid rgba(255, 107, 0, 0.25);
+    }
+
+    .arcade-card {
+      background-color: var(--arcade-card);
+      border: 1px solid var(--arcade-border);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .arcade-card-interactive:hover {
+      border-color: rgba(255, 107, 0, 0.55);
+      box-shadow: 0 0 20px rgba(255, 107, 0, 0.08);
+      transform: translateY(-2px);
+    }
+
+    .arcade-glow-border {
+      border: 1px solid rgba(255, 107, 0, 0.35);
+      box-shadow: 0 0 16px rgba(255, 107, 0, 0.08);
+    }
+
+    .arcade-crt-screen {
+      background: radial-gradient(circle at 50% 35%, rgba(255, 107, 0, 0.16), rgba(13, 13, 13, 0.96) 74%);
+      box-shadow:
+        inset 0 0 22px rgba(255, 107, 0, 0.18),
+        inset 0 0 4px rgba(255, 241, 214, 0.12);
+    }
+
+    .arcade-perspective {
+      perspective: 1100px;
+    }
+
+    .arcade-preserve-3d {
+      transform-style: preserve-3d;
+    }
+
+    .arcade-backface-hidden {
+      backface-visibility: hidden;
+    }
+
+    .arcade-cabinet-stage {
+      transform-style: preserve-3d;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    @keyframes arcadeCoinSpin {
+      0% { transform: rotateY(0deg); }
+      100% { transform: rotateY(360deg); }
+    }
+
+    @keyframes arcadePixelFloat {
+      0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+        opacity: 0.24;
+      }
+      50% {
+        transform: translate3d(var(--float-x, 0px), var(--float-y, -12px), 0) scale(1.12);
+        opacity: 0.72;
+      }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .arcade-coin-spin {
+      animation: arcadeCoinSpin 6s linear infinite;
+      will-change: transform;
+    }
+
+    .arcade-pixel-float {
+      position: absolute;
+      display: block;
+      animation: arcadePixelFloat var(--float-duration, 5s) ease-in-out var(--float-delay, 0s) infinite;
+      will-change: transform, opacity;
+    }
+
+    .pulse-dot {
+      animation: pulseDot 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    /* App Shell Layout */
+    .app-shell {
+      position: relative;
+      min-height: 100vh;
+    }
+
+    /* Desktop Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 40;
+      width: 256px;
+      display: none;
+      flex-direction: column;
+      background-color: var(--arcade-bg);
+      border-right: 1px solid var(--arcade-border);
+      padding: 20px;
+      transition: width 0.2s ease, padding 0.2s ease;
+    }
+
+    .app-shell.sidebar-collapsed .sidebar {
+      width: 80px;
+      padding: 20px 12px;
+    }
+
+    .main-column {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: margin-left 0.2s ease;
+    }
+
+    @media (min-width: 1024px) {
+      .sidebar {
+        display: flex;
+      }
+      .main-column {
+        margin-left: 256px;
+      }
+      .app-shell.sidebar-collapsed .main-column {
+        margin-left: 80px;
+      }
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--arcade-border);
+    }
+
+    .app-shell.sidebar-collapsed .sidebar-header {
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .logo-icon-box {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 107, 0, 0.35);
+      background: var(--arcade-bg);
+      padding: 4px;
+      box-shadow: 0 0 12px rgba(255, 107, 0, 0.12);
+    }
+
+    .logo-inner-badge {
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-text {
+      min-width: 0;
+    }
+
+    .app-shell.sidebar-collapsed .sidebar .logo-text,
+    .app-shell.sidebar-collapsed .sidebar .menu-section-label,
+    .app-shell.sidebar-collapsed .sidebar .nav-label,
+    .app-shell.sidebar-collapsed .sidebar .nav-active-dot,
+    .app-shell.sidebar-collapsed .sidebar .sidebar-footer-expanded {
+      display: none;
+    }
+
+    .sidebar-footer-compact {
+      display: none;
+    }
+
+    .app-shell.sidebar-collapsed .sidebar .sidebar-footer-compact {
+      display: flex;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      border: 1px solid var(--arcade-border);
+      background-color: var(--arcade-panel);
+      color: var(--arcade-text-muted);
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .icon-btn:hover {
+      border-color: rgba(255, 107, 0, 0.6);
+      color: var(--arcade-accent);
+    }
+
+    .menu-section-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      margin-bottom: 12px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--arcade-accent);
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .nav-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--arcade-text-muted);
+      font-size: 14px;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+
+    .app-shell.sidebar-collapsed .sidebar .nav-item {
+      justify-content: center;
+      padding: 10px 8px;
+    }
+
+    .nav-item:hover {
+      border-color: rgba(255, 107, 0, 0.25);
+      background: rgba(255, 107, 0, 0.05);
+      color: var(--arcade-text);
+    }
+
+    .nav-item.is-active {
+      border-color: rgba(255, 107, 0, 0.5);
+      background: rgba(255, 107, 0, 0.12);
+      font-weight: 700;
+      color: var(--arcade-secondary);
+      box-shadow: 0 0 15px rgba(255, 107, 0, 0.08);
+    }
+
+    .nav-item.is-active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      height: 20px;
+      width: 4px;
+      border-radius: 0 4px 4px 0;
+      background-color: var(--arcade-accent);
+      box-shadow: 0 0 8px #FF6B00;
+    }
+
+    .nav-item svg {
+      flex-shrink: 0;
+      color: var(--arcade-text-muted);
+    }
+
+    .nav-item:hover svg,
+    .nav-item.is-active svg {
+      color: var(--arcade-accent);
+    }
+
+    .nav-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-active-dot {
+      margin-left: auto;
+      width: 8px;
+      height: 8px;
+      flex-shrink: 0;
+      background-color: var(--arcade-accent);
+      box-shadow: 0 0 8px #FF6B00;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 16px;
+    }
+
+    .system-online-card {
+      border-radius: 8px;
+      border: 1px solid rgba(255, 107, 0, 0.3);
+      background-color: var(--arcade-panel);
+      padding: 16px;
+      box-shadow: 0 0 20px rgba(255, 107, 0, 0.04);
+    }
+
+    /* Sticky Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid var(--arcade-border);
+      background: rgba(13, 13, 13, 0.92);
+      backdrop-filter: blur(12px);
+    }
+
+    .topbar-inner {
+      display: flex;
+      min-height: 76px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+    }
+
+    @media (min-width: 640px) {
+      .topbar-inner {
+        padding: 12px 24px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .topbar-inner {
+        padding: 12px 32px;
+      }
+    }
+
+    .mobile-menu-btn {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      border: 1px solid var(--arcade-border);
+      background: var(--arcade-panel);
+      color: var(--arcade-text);
+    }
+
+    @media (min-width: 1024px) {
+      .mobile-menu-btn {
+        display: none;
+      }
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 640px) {
+      .header-right {
+        gap: 14px;
+      }
+    }
+
+    .status-pill {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      background: rgba(34, 197, 94, 0.05);
+      padding: 6px 10px;
+    }
+
+    @media (min-width: 640px) {
+      .status-pill {
+        display: flex;
+      }
+    }
+
+    .version-pill {
+      display: none;
+      border-radius: 8px;
+      border: 1px solid var(--arcade-border);
+      background: var(--arcade-panel);
+      padding: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--arcade-secondary);
+    }
+
+    @media (min-width: 768px) {
+      .version-pill {
+        display: block;
+      }
+    }
+
+    .operator-chip {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      border-left: 1px solid var(--arcade-border);
+      padding-left: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .operator-chip {
+        display: flex;
+      }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border: 1px solid var(--arcade-border);
+      background: var(--arcade-panel);
+      color: var(--arcade-text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      border-color: rgba(255, 107, 0, 0.55);
+      color: var(--arcade-text);
+    }
+
+    .btn-primary {
+      background: var(--arcade-accent);
+      border-color: var(--arcade-accent);
+      color: #0D0D0D;
+      font-weight: 700;
+      box-shadow: 0 0 14px rgba(255, 107, 0, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: var(--arcade-secondary);
+      border-color: var(--arcade-secondary);
+      color: #0D0D0D;
+    }
+
+    .btn-lg {
+      padding: 10px 18px;
+      font-size: 13px;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 11px;
+    }
+
+    .btn-danger:hover {
+      border-color: rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.1);
+      color: #FCA5A5;
+    }
+
+    /* Main Content Container */
+    .main-content {
+      flex: 1;
+      padding: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .main-content {
+        padding: 24px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .main-content {
+        padding: 32px;
+      }
+    }
+
+    .view-panel {
+      display: none;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .view-panel.is-active {
+      display: block;
+    }
+
+    .space-y-8 > * + * { margin-top: 32px; }
+    .space-y-6 > * + * { margin-top: 24px; }
+    .space-y-5 > * + * { margin-top: 20px; }
+    .space-y-4 > * + * { margin-top: 16px; }
+    .space-y-3 > * + * { margin-top: 12px; }
+    .space-y-2 > * + * { margin-top: 8px; }
+
+    /* Grids */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      align-items: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    @media (min-width: 1024px) {
+      .hero-grid {
+        grid-template-columns: minmax(0, 1fr) 320px;
+      }
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 640px) {
+      .grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .grid-4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 1280px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .grid-2-lg {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 1024px) {
+      .grid-2-lg {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .grid-activity {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 1280px) {
+      .grid-activity {
+        grid-template-columns: 2fr 1fr;
+      }
+    }
+
+    .grid-playground {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 1024px) {
+      .grid-playground {
+        grid-template-columns: 280px minmax(0, 1fr);
+      }
+    }
+
+    .grid-kb {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 1280px) {
+      .grid-kb {
+        grid-template-columns: 380px minmax(0, 1fr);
+      }
+    }
+
+    .grid-eval {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 1280px) {
+      .grid-eval {
+        grid-template-columns: 340px minmax(0, 1fr);
+      }
+    }
+
+    .grid-5-diag {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .grid-5-diag {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .grid-5-diag {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    .grid-screenshots {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 768px) {
+      .grid-screenshots {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .grid-screenshots {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    /* Arcade Machine 3D Cabinet */
+    .cabinet-wrap {
+      position: relative;
+      margin: 0 auto;
+      display: flex;
+      width: 100%;
+      max-width: 300px;
+      flex-direction: column;
+      align-items: center;
+      user-select: none;
+    }
+
+    .cabinet-side-wall {
+      display: none;
+      position: absolute;
+      top: 12px;
+      right: 0;
+      bottom: 12px;
+      width: 28px;
+      border-radius: 0 6px 6px 0;
+      border: 1px solid rgba(255, 107, 0, 0.35);
+      background: linear-gradient(to bottom, #1A1A1A, #121212, #0D0D0D);
+      transform: translateX(26px) rotateY(76deg);
+      transform-origin: left center;
+    }
+
+    @media (min-width: 640px) {
+      .cabinet-side-wall {
+        display: block;
+      }
+    }
+
+    .cabinet-front {
+      position: relative;
+      border-radius: 16px 16px 8px 8px;
+      border: 2px solid rgba(255, 107, 0, 0.7);
+      background: #151515;
+      padding: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75), 0 0 24px rgba(255, 107, 0, 0.18);
+    }
+
+    .arcade-btn-round {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 241, 214, 0.4);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 900;
+      color: var(--arcade-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s, background-color 0.15s;
+    }
+
+    .arcade-btn-round:active {
+      transform: translateY(2px);
+    }
+
+    /* Mobile Drawer */
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+    }
+
+    .mobile-drawer.is-open {
+      display: block;
+    }
+
+    .mobile-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+    }
+
+    .mobile-drawer-panel {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      height: 100%;
+      width: 288px;
+      max-width: 85vw;
+      flex-direction: column;
+      border-right: 1px solid rgba(255, 107, 0, 0.35);
+      background: var(--arcade-bg);
+      padding: 20px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Modals (Lightbox & Auth Preview) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.9);
+      backdrop-filter: blur(6px);
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .shot-card {
+      background: var(--arcade-card);
+      border: 1px solid var(--arcade-border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+
+    .shot-card:hover {
+      border-color: rgba(255, 107, 0, 0.65);
+      transform: translateY(-2px);
+      box-shadow: 0 0 20px rgba(255, 107, 0, 0.12);
+    }
+
+    .shot-thumb {
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--arcade-border);
+      background: #0D0D0D;
+      aspect-ratio: 16 / 9;
+    }
+
+    .shot-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top left;
+      display: block;
+      cursor: zoom-in;
+      transition: transform 0.3s ease;
+    }
+
+    .shot-card:hover .shot-thumb img {
+      transform: scale(1.02);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 107, 0, 0.3);
+      background: rgba(255, 107, 0, 0.1);
+      padding: 2px 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--arcade-secondary);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--arcade-border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 12px;
+    }
+
+    th {
+      background: rgba(13, 13, 13, 0.85);
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--arcade-secondary);
+      border-bottom: 1px solid var(--arcade-border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(48, 48, 48, 0.6);
+      color: var(--arcade-text);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .input-field {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--arcade-border);
+      background: var(--arcade-bg);
+      padding: 10px 12px;
+      color: var(--arcade-text-bright);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-field:focus {
+      border-color: var(--arcade-accent);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .arcade-coin-spin,
+      .arcade-pixel-float,
+      .pulse-dot {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Subtle Retro Grid & Optional CRT Scanlines -->
+    <div aria-hidden="true" class="arcade-grid-bg"></div>
+    <div aria-hidden="true" id="scanlines-overlay" class="arcade-scanlines"></div>
+
+    <!-- Desktop Sidebar (matching frontend/src/components/layout/Sidebar.jsx) -->
+    <aside aria-label="Primary navigation" class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-wrap">
+          <div class="logo-icon-box">
+            <div class="logo-inner-badge">
+              <svg viewBox="0 0 36 36" width="24" height="24" aria-hidden="true">
+                <circle cx="18" cy="18" r="14" fill="none" stroke="#FF6B00" stroke-width="2.5" stroke-dasharray="4 2" />
+                <circle cx="18" cy="18" r="7" fill="#FF6B00" />
+                <circle cx="18" cy="18" r="3" fill="#FFF1D6" />
+              </svg>
+            </div>
+          </div>
+          <div class="logo-text">
+            <p class="font-mono" style="font-size:12px;font-weight:900;letter-spacing:0.12em;color:var(--arcade-accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              AI ENGINEERING LAB
+            </p>
+            <p class="font-mono" style="margin-top:2px;font-size:9px;text-transform:uppercase;letter-spacing:0.2em;color:var(--arcade-text-muted);white-space:nowrap;">
+              ARCADE // AI LAB
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="sidebar-collapse-btn"
+          class="icon-btn"
+          aria-label="Collapse sidebar"
+          aria-expanded="true"
+          title="Collapse sidebar"
+        >
+          <svg id="collapse-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="18" height="18" x="3" y="3" rx="2" />
+            <path d="M9 3v18" />
+            <path d="m16 15-3-3 3-3" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="menu-section-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" />
+          <line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" />
+          <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" />
+        </svg>
+        <span>Main Menu</span>
+      </div>
+
+      <nav aria-label="Main navigation" class="sidebar-nav" id="desktop-nav">
+        <button type="button" class="nav-item is-active" data-route="dashboard" title="Dashboard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="7" height="9" x="3" y="3" rx="1" /><rect width="7" height="5" x="14" y="3" rx="1" />
+            <rect width="7" height="9" x="14" y="12" rx="1" /><rect width="7" height="5" x="3" y="16" rx="1" />
+          </svg>
+          <span class="nav-label">Dashboard</span>
+          <span class="nav-active-dot" aria-hidden="true"></span>
+        </button>
+
+        <button type="button" class="nav-item" data-route="playground" title="AI Playground">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" />
+            <path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" />
+          </svg>
+          <span class="nav-label">AI Playground</span>
+        </button>
+
+        <button type="button" class="nav-item" data-route="rag" title="RAG Chat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+          <span class="nav-label">RAG Chat</span>
+        </button>
+
+        <button type="button" class="nav-item" data-route="knowledge-base" title="Knowledge Base">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5V19A9 3 0 0 0 21 19V5" /><path d="M3 12A9 3 0 0 0 21 12" />
+          </svg>
+          <span class="nav-label">Knowledge Base</span>
+        </button>
+
+        <button type="button" class="nav-item" data-route="evaluation" title="Evaluation">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+            <path d="m9 14 2 2 4-4" />
+          </svg>
+          <span class="nav-label">Evaluation</span>
+        </button>
+
+        <button type="button" class="nav-item" data-route="analytics" title="Analytics">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 20h20" /><path d="M5 17v-5" /><path d="M10 17v-8" /><path d="M15 17v-4" /><path d="M20 17v-9" />
+            <path d="m5 10 5-3 5 2 5-5" />
+          </svg>
+          <span class="nav-label">Analytics</span>
+        </button>
+
+        <button type="button" class="nav-item" data-route="settings" title="Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span class="nav-label">Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-expanded">
+          <div class="system-online-card">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+              <span class="pulse-dot" style="width:8px;height:8px;border-radius:9999px;background:var(--arcade-accent);box-shadow:0 0 8px #FF6B00;"></span>
+              <p class="font-mono" style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.2em;color:var(--arcade-accent);">
+                System Online
+              </p>
+            </div>
+            <p class="font-mono" style="font-size:12px;font-weight:700;letter-spacing:0.04em;color:var(--arcade-text);">
+              AI ENGINEERING LAB
+            </p>
+            <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;">
+              <p style="font-size:10px;color:var(--arcade-text-muted);">Platform Version</p>
+              <p class="font-mono" style="font-size:10px;color:var(--arcade-secondary);">v1.3.0</p>
+            </div>
+            <div style="margin-top:12px;height:4px;overflow:hidden;border-radius:9999px;background:var(--arcade-border);">
+              <div style="height:100%;width:100%;background:var(--arcade-accent);box-shadow:0 0 8px #FF6B00;"></div>
+            </div>
+          </div>
+          <p class="font-mono" style="margin-top:12px;text-align:center;font-size:9px;letter-spacing:0.12em;color:rgba(163,163,163,0.7);">
+            INSERT COIN // BUILD INTELLIGENCE
+          </p>
+        </div>
+
+        <div class="sidebar-footer-compact system-online-card" style="flex-direction:column;align-items:center;gap:8px;padding:12px 0;">
+          <span class="pulse-dot" style="width:8px;height:8px;border-radius:9999px;background:var(--arcade-accent);box-shadow:0 0 8px #FF6B00;"></span>
+          <span class="font-mono" style="font-size:9px;color:var(--arcade-secondary);">v1.3</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile Slide-Over Drawer -->
+    <div id="mobile-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile navigation menu">
+      <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop"></div>
+      <aside class="mobile-drawer-panel">
+        <div class="sidebar-header">
+          <div class="logo-wrap">
+            <div class="logo-icon-box">
+              <div class="logo-inner-badge">
+                <svg viewBox="0 0 36 36" width="24" height="24" aria-hidden="true">
+                  <circle cx="18" cy="18" r="14" fill="none" stroke="#FF6B00" stroke-width="2.5" stroke-dasharray="4 2" />
+                  <circle cx="18" cy="18" r="7" fill="#FF6B00" />
+                  <circle cx="18" cy="18" r="3" fill="#FFF1D6" />
+                </svg>
+              </div>
+            </div>
+            <div>
+              <p class="font-mono" style="font-size:12px;font-weight:900;letter-spacing:0.12em;color:var(--arcade-accent);">
+                AI ENGINEERING LAB
+              </p>
+              <p class="font-mono" style="margin-top:2px;font-size:9px;text-transform:uppercase;letter-spacing:0.2em;color:var(--arcade-text-muted);">
+                ARCADE // AI LAB
+              </p>
+            </div>
+          </div>
+
+          <button type="button" id="mobile-drawer-close" class="icon-btn" aria-label="Close navigation menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="menu-section-label">
+          <span>Main Menu</span>
+        </div>
+
+        <nav class="sidebar-nav" id="mobile-nav">
+          <button type="button" class="nav-item is-active" data-route="dashboard">
+            <span class="nav-label">Dashboard</span>
+          </button>
+          <button type="button" class="nav-item" data-route="playground">
+            <span class="nav-label">AI Playground</span>
+          </button>
+          <button type="button" class="nav-item" data-route="rag">
+            <span class="nav-label">RAG Chat</span>
+          </button>
+          <button type="button" class="nav-item" data-route="knowledge-base">
+            <span class="nav-label">Knowledge Base</span>
+          </button>
+          <button type="button" class="nav-item" data-route="evaluation">
+            <span class="nav-label">Evaluation</span>
+          </button>
+          <button type="button" class="nav-item" data-route="analytics">
+            <span class="nav-label">Analytics</span>
+          </button>
+          <button type="button" class="nav-item" data-route="settings">
+            <span class="nav-label">Settings</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="system-online-card">
+            <p class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.2em;color:var(--arcade-accent);">SYSTEM ONLINE</p>
+            <p class="font-mono" style="margin-top:6px;font-size:11px;color:var(--arcade-text);">AI ENGINEERING LAB · v1.3.0</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Main Column -->
+    <div class="main-column">
+      <!-- Sticky Header (matching frontend/src/components/layout/Header.jsx) -->
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="header-left">
+            <button
+              type="button"
+              id="mobile-menu-open"
+              class="mobile-menu-btn"
+              aria-label="Open navigation menu"
+              aria-expanded="false"
+              aria-controls="mobile-drawer"
+            >
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" />
+              </svg>
+            </button>
+
+            <div style="min-width:0;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="4 17 10 11 4 5" /><line x1="12" x2="20" y1="19" y2="19" />
+                </svg>
+                <span class="font-mono" style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.22em;color:var(--arcade-accent);">
+                  AI Engineering Lab
+                </span>
+                <span class="font-mono" style="font-size:10px;color:var(--arcade-text-muted);">
+                  // WORKSTATION
+                </span>
+              </div>
+
+              <h1 id="header-page-title" style="font-size:18px;font-weight:700;letter-spacing:-0.02em;color:var(--arcade-text-bright);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                Dashboard
+              </h1>
+
+              <p id="header-page-subtitle" style="font-size:12px;color:var(--arcade-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                AI command center &amp; live telemetry
+              </p>
+            </div>
+          </div>
+
+          <div class="header-right">
+            <div class="status-pill" title="GitHub Pages static showcase of the React workstation">
+              <span class="pulse-dot" style="width:8px;height:8px;border-radius:9999px;background:var(--green);"></span>
+              <span class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--green-soft);">
+                ONLINE
+              </span>
+            </div>
+
+            <div class="version-pill">v1.3.0</div>
+
+            <a
+              href="https://github.com/Yuvaraj471/AI-Engineering-Lab"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-sm"
+              title="Open GitHub Repository"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+                <path d="M9 18c-4.51 2-5-2-7-2" />
+              </svg>
+              <span>Repo</span>
+            </a>
+
+            <div class="operator-chip">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" /><circle cx="12" cy="10" r="3" /><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662" />
+              </svg>
+              <div style="line-height:1.25;">
+                <p style="font-size:12px;font-weight:600;color:var(--arcade-text-bright);">Admin</p>
+                <p class="font-mono" style="font-size:10px;color:var(--arcade-text-muted);">Operator</p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              id="open-auth-preview"
+              class="btn btn-danger"
+              title="Preview Authentication Portal (/login)"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" x2="9" y1="12" y2="12" />
+              </svg>
+              <span>Auth Portal</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main View Area -->
+      <main class="main-content">
+
+        <!-- =========================================================
+             VIEW 1: DASHBOARD (frontend/src/features/dashboard/Dashboard.jsx)
+             ========================================================= -->
+        <section id="view-dashboard" class="view-panel is-active space-y-8" aria-label="Dashboard">
+          <!-- Static Showcase Scope Note (non-intrusive banner matching Evaluation banner style) -->
+          <div class="arcade-panel" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-radius:12px;padding:12px 18px;font-size:12px;color:var(--arcade-text-muted);">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="badge">STATIC WORKBENCH PREVIEW</span>
+              <span>
+                Reproduces the React + Vite frontend hosted on GitHub Pages. Backend APIs (<code class="font-mono" style="color:var(--arcade-secondary);">FastAPI · PostgreSQL · Qdrant · Gemini</code>) run locally via Docker Compose.
+              </span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a href="architecture.md" class="btn btn-sm">Architecture Doc ↗</a>
+              <a href="#workspace-gallery" class="btn btn-sm">7 Live Screenshots ↓</a>
+            </div>
+          </div>
+
+          <!-- Hero Section with 3D Arcade Cabinet & PixelParticles -->
+          <section class="arcade-panel arcade-glow-border" style="position:relative;overflow:hidden;border-radius:14px;padding:28px;">
+            <!-- PixelParticles (from PixelParticles.jsx) -->
+            <div aria-hidden="true" style="position:absolute;inset:0;overflow:hidden;pointer-events:none;user-select:none;">
+              <span class="arcade-pixel-float" style="left:8%;top:16%;width:6px;height:6px;background:#FF6B00;box-shadow:0 0 8px #FF6B0066;--float-x:4px;--float-y:-12px;--float-duration:4.8s;--float-delay:0s;"></span>
+              <span class="arcade-pixel-float" style="left:18%;top:72%;width:4px;height:4px;background:#FFAA00;box-shadow:0 0 8px #FFAA0066;--float-x:-5px;--float-y:-10px;--float-duration:5.4s;--float-delay:0.7s;"></span>
+              <span class="arcade-pixel-float" style="left:27%;top:28%;width:5px;height:5px;background:#FFF1D6;box-shadow:0 0 8px #FFF1D666;--float-x:3px;--float-y:-14px;--float-duration:6.1s;--float-delay:1.2s;"></span>
+              <span class="arcade-pixel-float" style="left:36%;top:82%;width:6px;height:6px;background:#FF6B00;box-shadow:0 0 8px #FF6B0066;--float-x:-4px;--float-y:-11px;--float-duration:5.2s;--float-delay:0.4s;"></span>
+              <span class="arcade-pixel-float" style="left:48%;top:14%;width:4px;height:4px;background:#FFAA00;box-shadow:0 0 8px #FFAA0066;--float-x:5px;--float-y:-9px;--float-duration:4.6s;--float-delay:1.6s;"></span>
+              <span class="arcade-pixel-float" style="left:58%;top:64%;width:5px;height:5px;background:#FF6B00;box-shadow:0 0 8px #FF6B0066;--float-x:-3px;--float-y:-13px;--float-duration:5.8s;--float-delay:0.9s;"></span>
+              <span class="arcade-pixel-float" style="left:68%;top:22%;width:6px;height:6px;background:#FFAA00;box-shadow:0 0 8px #FFAA0066;--float-x:4px;--float-y:-10px;--float-duration:5.1s;--float-delay:1.9s;"></span>
+              <span class="arcade-pixel-float" style="left:84%;top:36%;width:5px;height:5px;background:#FF6B00;box-shadow:0 0 8px #FF6B0066;--float-x:3px;--float-y:-14px;--float-duration:4.9s;--float-delay:1.4s;"></span>
+            </div>
+
+            <div aria-hidden="true" style="position:absolute;top:-80px;right:-64px;width:288px;height:288px;border-radius:9999px;background:rgba(255,107,0,0.1);filter:blur(48px);pointer-events:none;"></div>
+
+            <div class="hero-grid">
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="4 17 10 11 4 5" /><line x1="12" x2="20" y1="19" y2="19" />
+                  </svg>
+                  <p class="font-mono" style="font-size:12px;font-weight:700;letter-spacing:0.28em;color:var(--arcade-secondary);">
+                    INSERT COIN // BUILD INTELLIGENCE
+                  </p>
+                </div>
+
+                <h2 style="font-size:clamp(30px, 4vw, 40px);font-weight:900;text-transform:uppercase;letter-spacing:-0.025em;line-height:1.1;color:var(--arcade-text-bright);">
+                  Welcome to the <span style="color:var(--arcade-accent);">Lab.</span>
+                </h2>
+
+                <p style="margin-top:12px;max-width:560px;font-size:14px;line-height:1.65;color:var(--arcade-text-muted);">
+                  Your retro-arcade AI engineering command center. Experiment with conversational intelligence, orchestrate retrieval pipelines, and monitor live backend telemetry.
+                </p>
+
+                <div style="margin-top:24px;display:flex;flex-wrap:wrap;gap:10px;">
+                  <div style="display:flex;align-items:center;gap:8px;border-radius:6px;border:1px solid rgba(255,107,0,0.3);background:rgba(13,13,13,0.8);padding:8px 12px;font-family:var(--font-mono);font-size:10px;color:var(--arcade-secondary);">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    AI CORE
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;border-radius:6px;border:1px solid rgba(255,107,0,0.3);background:rgba(13,13,13,0.8);padding:8px 12px;font-family:var(--font-mono);font-size:10px;color:var(--arcade-secondary);">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+                    RAG ENGINE
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;border-radius:6px;border:1px solid rgba(255,107,0,0.3);background:rgba(13,13,13,0.8);padding:8px 12px;font-family:var(--font-mono);font-size:10px;color:var(--arcade-secondary);">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M9 2v2M15 20v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></svg>
+                    GEMINI PIPELINE
+                  </div>
+                </div>
+
+                <div style="margin-top:24px;display:flex;flex-wrap:wrap;align-items:center;gap:14px;">
+                  <button type="button" class="btn btn-primary btn-lg" data-route-trigger="playground">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M15 13v2" /><path d="M9 13v2" />
+                    </svg>
+                    Launch AI Playground
+                  </button>
+
+                  <span class="font-mono" style="font-size:11px;color:var(--arcade-text-muted);">
+                    STATUS: <strong style="color:var(--green-soft);">READY</strong>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Interactive 3D Arcade Cabinet (matching ArcadeMachine.jsx) -->
+              <div class="arcade-perspective cabinet-wrap" id="arcade-cabinet">
+                <div aria-hidden="true" style="position:absolute;top:40px;width:176px;height:176px;border-radius:9999px;background:rgba(255,107,0,0.15);filter:blur(40px);pointer-events:none;"></div>
+
+                <div class="arcade-cabinet-stage" id="arcade-cabinet-stage" style="width:100%;transform:rotateX(5deg) rotateY(-9deg);">
+                  <div aria-hidden="true" class="cabinet-side-wall">
+                    <div style="margin:24px auto 0;height:75%;width:2px;background:rgba(255,107,0,0.45);"></div>
+                  </div>
+
+                  <div class="cabinet-front arcade-preserve-3d">
+                    <!-- Top Marquee -->
+                    <div style="margin-bottom:10px;border-radius:12px 12px 4px 4px;border:1px solid rgba(255,107,0,0.75);background:#0D0D0D;padding:8px 12px;text-align:center;box-shadow:inset 0 0 16px rgba(255,107,0,0.28);">
+                      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+                        <span style="height:6px;width:12px;background:var(--arcade-accent);"></span>
+                        <span class="font-mono" style="font-size:8px;font-weight:700;letter-spacing:0.28em;color:var(--arcade-secondary);">ARCADE UNIT // 01</span>
+                        <span style="height:6px;width:12px;background:var(--arcade-accent);"></span>
+                      </div>
+                      <p class="font-mono" style="font-size:13px;font-weight:900;letter-spacing:0.14em;color:var(--arcade-text);">
+                        AI ENGINEERING LAB
+                      </p>
+                    </div>
+
+                    <!-- CRT Monitor -->
+                    <div style="border-radius:8px;border:1px solid #303030;background:#0D0D0D;padding:8px;">
+                      <div class="arcade-crt-screen" style="position:relative;overflow:hidden;border-radius:6px;border:1px solid rgba(255,107,0,0.45);padding:14px 12px;">
+                        <div style="position:relative;z-index:2;" class="space-y-2">
+                          <div class="font-mono" style="display:flex;align-items:center;justify-content:space-between;font-size:9px;color:var(--arcade-secondary);">
+                            <span id="cab-mode-label">AI CORE</span>
+                            <span id="cab-credits-top">CR:00</span>
+                          </div>
+
+                          <svg viewBox="0 0 180 48" style="display:block;height:44px;width:100%;" aria-hidden="true">
+                            <g id="cab-wireframe-lines" stroke="#FF6B00" stroke-width="1.3" stroke-opacity="0.6">
+                              <line x1="22" y1="24" x2="64" y2="12" />
+                              <line x1="22" y1="24" x2="64" y2="36" />
+                              <line x1="64" y1="12" x2="116" y2="12" />
+                              <line x1="64" y1="12" x2="116" y2="36" />
+                              <line x1="64" y1="36" x2="116" y2="12" />
+                              <line x1="64" y1="36" x2="116" y2="36" />
+                              <line x1="116" y1="12" x2="158" y2="24" />
+                              <line x1="116" y1="36" x2="158" y2="24" />
+                            </g>
+                            <rect x="18" y="20" width="8" height="8" fill="#0D0D0D" stroke="#FFAA00" stroke-width="2" />
+                            <rect x="60" y="8" width="8" height="8" fill="#0D0D0D" stroke="#FF6B00" stroke-width="2" />
+                            <rect x="60" y="32" width="8" height="8" fill="#0D0D0D" stroke="#FF6B00" stroke-width="2" />
+                            <rect x="112" y="8" width="8" height="8" fill="#0D0D0D" stroke="#FFF1D6" stroke-width="2" />
+                            <rect x="112" y="32" width="8" height="8" fill="#0D0D0D" stroke="#FFAA00" stroke-width="2" />
+                            <rect x="154" y="20" width="8" height="8" fill="#0D0D0D" stroke="#FF6B00" stroke-width="2" />
+                          </svg>
+
+                          <div style="border-top:1px solid rgba(255,107,0,0.25);padding-top:8px;text-align:center;">
+                            <p class="font-mono" style="font-size:11px;font-weight:700;letter-spacing:0.2em;color:var(--arcade-accent);">
+                              INSERT COIN
+                            </p>
+                            <p id="cab-status-notice" class="font-mono" style="margin-top:4px;font-size:9px;letter-spacing:0.14em;color:var(--arcade-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                              INITIALIZING INTELLIGENCE
+                            </p>
+                            <p id="cab-mode-sub" class="font-mono" style="margin-top:2px;font-size:8px;letter-spacing:0.1em;color:var(--arcade-text-muted);">
+                              NEURAL ENGINE ONLINE
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Angled Control Deck -->
+                    <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:6px;border:1px solid rgba(255,107,0,0.4);background:#1A1A1A;padding:10px 14px;transform:translateZ(10px);">
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <button
+                          type="button"
+                          id="cab-joystick"
+                          aria-label="Arcade joystick. Click or use arrow keys to switch telemetry mode."
+                          title="Move joystick (Click or Arrow keys)"
+                          style="position:relative;display:flex;height:44px;width:44px;align-items:center;justify-content:center;border-radius:9999px;border:1px solid #303030;background:#0D0D0D;"
+                        >
+                          <span aria-hidden="true" style="position:absolute;height:20px;width:20px;border-radius:9999px;border:1px solid rgba(255,107,0,0.3);background:#151515;"></span>
+                          <span id="cab-joystick-knob" aria-hidden="true" style="position:relative;display:flex;height:20px;width:20px;align-items:center;justify-content:center;border-radius:9999px;background:var(--arcade-accent);box-shadow:0 0 10px rgba(255,107,0,0.65);transition:transform 0.15s;">
+                            <span style="height:6px;width:6px;border-radius:9999px;background:rgba(255,241,214,0.8);"></span>
+                          </span>
+                        </button>
+                        <span class="font-mono" style="font-size:8px;letter-spacing:0.15em;color:var(--arcade-text-muted);">STICK</span>
+                      </div>
+
+                      <div style="display:flex;align-items:center;gap:8px;" role="group" aria-label="Arcade cabinet action buttons">
+                        <button type="button" id="cab-btn-coin" class="arcade-btn-round" title="Insert Coin" aria-label="Insert coin credit" style="background:var(--arcade-accent);box-shadow:0 3px 0 #9A3D00,0 0 10px rgba(255,107,0,0.45);">$</button>
+                        <button type="button" id="cab-btn-mode" class="arcade-btn-round" title="Switch Channel" aria-label="Switch AI channel mode" style="background:var(--arcade-secondary);box-shadow:0 3px 0 #9A6000,0 0 10px rgba(255,170,0,0.4);">M</button>
+                        <button type="button" id="cab-btn-boost" class="arcade-btn-round" title="Toggle Boost" aria-label="Toggle pipeline boost display" aria-pressed="false" style="background:var(--arcade-highlight);box-shadow:0 3px 0 #9A6000;">B</button>
+                      </div>
+                    </div>
+
+                    <!-- Lower Coin Door -->
+                    <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;border-radius:0 0 6px 6px;border:1px solid #303030;background:#0D0D0D;padding:8px 12px;">
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <button type="button" id="cab-coin-slot" class="font-mono" aria-label="Coin slot — click to insert coin" style="display:flex;height:24px;width:36px;align-items:center;justify-content:center;border-radius:3px;border:1px solid rgba(255,107,0,0.55);background:#151515;font-size:8px;font-weight:700;color:var(--arcade-accent);">
+                          25¢
+                        </button>
+                        <span id="cab-credits-bottom" class="font-mono" style="font-size:8px;letter-spacing:0.12em;color:var(--arcade-text-muted);">
+                          CREDITS: 00
+                        </span>
+                      </div>
+
+                      <div aria-hidden="true" style="display:flex;flex-direction:column;gap:4px;">
+                        <span style="height:2px;width:28px;background:#303030;"></span>
+                        <span style="height:2px;width:28px;background:#303030;"></span>
+                        <span style="height:2px;width:28px;background:#303030;"></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div aria-hidden="true" style="margin-top:8px;height:10px;width:75%;border-radius:9999px;background:rgba(255,107,0,0.25);filter:blur(10px);"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- SYSTEM METRICS // 01 -->
+          <section>
+            <div style="margin-bottom:20px;display:flex;align-items:center;gap:12px;">
+              <span style="height:20px;width:4px;background:var(--arcade-accent);"></span>
+              <h2 class="font-mono" style="font-size:14px;font-weight:700;letter-spacing:0.2em;color:var(--arcade-text-bright);">
+                SYSTEM METRICS
+              </h2>
+              <span class="font-mono" style="font-size:10px;color:var(--arcade-text-muted);">// 01</span>
+            </div>
+
+            <div class="arcade-perspective grid-4">
+              <div class="arcade-card arcade-card-interactive" style="position:relative;overflow:hidden;border-radius:12px;border-color:rgba(255,107,0,0.25);padding:20px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <p class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--arcade-text-muted);">AI REQUESTS</p>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </div>
+                <h3 class="font-mono" style="margin-top:20px;font-size:30px;font-weight:900;color:var(--arcade-text);">23</h3>
+                <p style="margin-top:8px;font-size:12px;color:var(--arcade-text-muted);">Total API request activity</p>
+                <div style="margin-top:20px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--arcade-border);padding-top:12px;">
+                  <span class="font-mono" style="font-size:9px;color:var(--arcade-text-muted);">SYS_01</span>
+                  <span class="font-mono" style="font-size:9px;color:var(--arcade-accent);">SNAPSHOT DATA</span>
+                </div>
+              </div>
+
+              <div class="arcade-card arcade-card-interactive" style="position:relative;overflow:hidden;border-radius:12px;border-color:rgba(255,107,0,0.25);padding:20px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <p class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--arcade-text-muted);">SUCCESSFUL REQUESTS</p>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/></svg>
+                </div>
+                <h3 class="font-mono" style="margin-top:20px;font-size:30px;font-weight:900;color:var(--green-soft);">23</h3>
+                <p style="margin-top:8px;font-size:12px;color:var(--arcade-text-muted);">Successfully processed requests</p>
+                <div style="margin-top:20px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--arcade-border);padding-top:12px;">
+                  <span class="font-mono" style="font-size:9px;color:var(--arcade-text-muted);">SYS_02</span>
+                  <span class="font-mono" style="font-size:9px;color:var(--arcade-accent);">100.00% PASS</span>
+                </div>
+              </div>
+
+              <div class="arcade-card arcade-card-interactive" style="position:relative;overflow:hidden;border-radius:12px;border-color:rgba(255,107,0,0.25);padding:20px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <p class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--arcade-text-muted);">FAILED REQUESTS</p>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+                </div>
+                <h3 class="font-mono" style="margin-top:20px;font-size:30px;font-weight:900;color:var(--arcade-text);">0</h3>
+                <p style="margin-top:8px;font-size:12px;color:var(--arcade-text-muted);">Failed API requests</p>
+                <div style="margin-top:20px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--arcade-border);padding-top:12px;">
+                  <span class="font-mono" style="font-size:9px;color:var(--arcade-text-muted);">SYS_03</span>
+                  <span class="font-mono" style="font-size:9px;color:var(--arcade-accent);">0.00% ERROR</span>
+                </div>
+              </div>
+
+              <div class="arcade-card arcade-card-interactive" style="position:relative;overflow:hidden;border-radius:12px;border-color:rgba(255,107,0,0.25);padding:20px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <p class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--arcade-text-muted);">AVG RESPONSE TIME</p>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" aria-hidden="true"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /></svg>
+                </div>
+                <h3 class="font-mono" style="margin-top:20px;font-size:30px;font-weight:900;color:var(--arcade-secondary);">2.15s</h3>
+                <p style="margin-top:8px;font-size:12px;color:var(--arcade-text-muted);">Mean API response latency</p>
+                <div style="margin-top:20px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--arcade-border);padding-top:12px;">
+                  <span class="font-mono" style="font-size:9px;color:var(--arcade-text-muted);">SYS_04</span>
+                  <span class="font-mono" style="font-size:9px;color:var(--arcade-accent);">PEAK 2.29s</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Performance Overview & Error Monitoring (matching PerformanceOverview.jsx & ErrorMonitoring.jsx) -->
+          <div class="grid-2">
+            <section class="arcade-panel" style="border-radius:12px;padding:24px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+                <div>
+                  <h2 class="font-mono" style="font-size:14px;font-weight:700;letter-spacing:0.18em;color:var(--arcade-text-bright);">PERFORMANCE OVERVIEW</h2>
+                  <p style="margin-top:6px;font-size:12px;color:var(--arcade-text-muted);">API response-time telemetry from captured metrics</p>
+                </div>
+                <div style="display:flex;height:36px;width:36px;align-items:center;justify-content:center;border-radius:8px;border:1px solid rgba(255,107,0,0.3);background:var(--arcade-bg);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+                </div>
+              </div>
+
+              <div class="grid-3">
+                <div class="arcade-card arcade-card-interactive" style="border-radius:8px;padding:16px;">
+                  <p class="font-mono" style="font-size:9px;letter-spacing:0.12em;color:var(--arcade-text-muted);">AVERAGE RESPONSE</p>
+                  <p class="font-mono" style="margin-top:14px;font-size:22px;font-weight:700;color:var(--arcade-text);">2.15s</p>
+                  <p style="margin-top:6px;font-size:11px;color:var(--arcade-text-muted);">Mean API response time</p>
+                </div>
+                <div class="arcade-card arcade-card-interactive" style="border-radius:8px;padding:16px;">
+                  <p class="font-mono" style="font-size:9px;letter-spacing:0.12em;color:var(--arcade-text-muted);">MAXIMUM RESPONSE</p>
+                  <p class="font-mono" style="margin-top:14px;font-size:22px;font-weight:700;color:var(--arcade-text);">2.29s</p>
+                  <p style="margin-top:6px;font-size:11px;color:var(--arcade-text-muted);">Highest recorded response</p>
+                </div>
+                <div class="arcade-card arcade-card-interactive" style="border-radius:8px;padding:16px;">
+                  <p class="font-mono" style="font-size:9px;letter-spacing:0.12em;color:var(--arcade-text-muted);">TOTAL REQUESTS</p>
+                  <p class="font-mono" style="margin-top:14px;font-size:22px;font-weight:700;color:var(--arcade-text);">23</p>
+                  <p style="margin-top:6px;font-size:11px;color:var(--arcade-text-muted);">Tracked in PostgreSQL</p>
+                </div>
+              </div>
+
+              <div style="margin-top:20px;border-radius:8px;border:1px solid var(--arcade-border);background:rgba(13,13,13,0.7);padding:16px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+                  <span class="font-mono" style="font-size:10px;letter-spacing:0.08em;color:var(--arcade-text-muted);">LATENCY COMPARISON (SECONDS)</span>
+                  <span class="font-mono" style="font-size:10px;color:var(--arcade-secondary);">AVG / MAX: 93.9%</span>
+                </div>
+                <div class="space-y-3 font-mono" style="font-size:10px;">
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <span style="width:56px;color:var(--arcade-text);">AVG (s)</span>
+                    <div style="flex:1;height:18px;background:#151515;border-radius:4px;overflow:hidden;">
+                      <div style="width:93.9%;height:100%;background:var(--arcade-accent);border-radius:0 4px 4px 0;"></div>
+                    </div>
+                    <span style="width:40px;text-align:right;color:var(--arcade-text-muted);">2.15s</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <span style="width:56px;color:var(--arcade-text);">MAX (s)</span>
+                    <div style="flex:1;height:18px;background:#151515;border-radius:4px;overflow:hidden;">
+                      <div style="width:100%;height:100%;background:var(--arcade-secondary);border-radius:0 4px 4px 0;"></div>
+                    </div>
+                    <span style="width:40px;text-align:right;color:var(--arcade-text-muted);">2.29s</span>
+                  </div>
+                </div>
+                <div style="margin-top:14px;height:6px;overflow:hidden;border-radius:9999px;background:var(--arcade-border);">
+                  <div style="height:100%;width:93.9%;background:var(--arcade-accent);"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="arcade-panel" style="border-radius:12px;padding:24px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+                <div>
+                  <h2 class="font-mono" style="font-size:14px;font-weight:700;letter-spacing:0.18em;color:var(--arcade-text-bright);">ERROR MONITORING</h2>
+                  <p style="margin-top:6px;font-size:12px;color:var(--arcade-text-muted);">API reliability and failure distribution</p>
+                </div>
+                <div style="display:flex;height:36px;width:36px;align-items:center;justify-content:center;border-radius:8px;border:1px solid rgba(255,107,0,0.3);background:var(--arcade-bg);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+                </div>
+              </div>
+
+              <div class="grid-3">
+                <div class="arcade-card arcade-card-interactive" style="border-radius:8px;padding:16px;">
+                  <p class="font-mono" style="font-size:9px;letter-spacing:0.12em;color:var(--arcade-text-muted);">FAILED REQUESTS</p>
+                  <p class="font-mono" style="margin-top:14px;font-size:22px;font-weight:700;color:var(--red-soft);">0</p>
+                </div>
+                <div class="arcade-card arcade-card-interactive" style="border-radius:8px;padding:16px;">
+                  <p class="font-mono" style="font-size:9px;letter-spacing:0.12em;color:var(--arcade-text-muted);">ERROR RATE</p>
+                  <p class="font-mono" style="margin-top:14px;font-size:22px;font-weight:700;color:var(--arcade-accent);">0.00%</p>
+                </div>
+                <div class="arcade-card arcade-card-interactive" style="border-radius:8px;padding:16px;">
+                  <p class="font-mono" style="font-size:9px;letter-spacing:0.12em;color:var(--arcade-text-muted);">AI SERVICE FAILURES</p>
+                  <p class="font-mono" style="margin-top:14px;font-size:22px;font-weight:700;color:var(--arcade-secondary);">0</p>
+                </div>
+              </div>
+
+              <div style="margin-top:20px;border-radius:8px;border:1px solid var(--arcade-border);background:rgba(13,13,13,0.7);padding:16px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+                  <span class="font-mono" style="font-size:10px;letter-spacing:0.08em;color:var(--arcade-text-muted);">OUTCOME BREAKDOWN</span>
+                  <span class="font-mono" style="font-size:10px;color:var(--green-soft);">SUCCESS: 100.00%</span>
+                </div>
+                <div style="display:flex;align-items:flex-end;gap:28px;height:105px;padding:8px 16px 0;border-bottom:1px solid var(--arcade-border);">
+                  <div style="flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;">
+                    <span class="font-mono" style="font-size:10px;color:var(--green-soft);margin-bottom:4px;">23</span>
+                    <div style="width:34px;height:78%;background:var(--green);border-radius:4px 4px 0 0;"></div>
+                  </div>
+                  <div style="flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;">
+                    <span class="font-mono" style="font-size:10px;color:var(--red-soft);margin-bottom:4px;">0</span>
+                    <div style="width:34px;height:3px;background:var(--red);border-radius:2px;"></div>
+                  </div>
+                  <div style="flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;">
+                    <span class="font-mono" style="font-size:10px;color:var(--arcade-secondary);margin-bottom:4px;">0</span>
+                    <div style="width:34px;height:3px;background:var(--arcade-secondary);border-radius:2px;"></div>
+                  </div>
+                </div>
+                <div class="font-mono" style="display:flex;gap:28px;padding:6px 16px 0;font-size:10px;color:var(--arcade-text);text-align:center;">
+                  <span style="flex:1;">SUCCESS</span>
+                  <span style="flex:1;">FAILED</span>
+                  <span style="flex:1;">AI ERR</span>
+                </div>
+                <div style="margin-top:12px;height:6px;overflow:hidden;border-radius:9999px;background:var(--arcade-border);">
+                  <div style="height:100%;width:100%;background:var(--green);"></div>
+                </div>
+                <p style="margin-top:10px;font-size:11px;color:var(--arcade-text-muted);">
+                  ✓ 23 successful out of 23 tracked requests
+                </p>
+              </div>
+            </section>
+          </div>
+
+          <!-- HTTP Status Distribution (matching StatusCodeChart.jsx) -->
+          <section class="arcade-panel" style="border-radius:12px;padding:24px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+              <div>
+                <h2 class="font-mono" style="font-size:14px;font-weight:700;letter-spacing:0.18em;color:var(--arcade-text-bright);">HTTP STATUS DISTRIBUTION</h2>
+                <p style="margin-top:6px;font-size:12px;color:var(--arcade-text-muted);">Tracked response codes across AI requests</p>
+              </div>
+              <div style="display:flex;height:36px;width:36px;align-items:center;justify-content:center;border-radius:8px;border:1px solid rgba(255,107,0,0.3);background:var(--arcade-bg);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" aria-hidden="true"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+              </div>
+            </div>
+
+            <div class="grid-2-lg" style="align-items:center;">
+              <div style="display:flex;justify-content:center;">
+                <svg viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="HTTP 200 status donut chart">
+                  <circle cx="100" cy="100" r="72" fill="none" stroke="#22C55E" stroke-width="28" />
+                  <circle cx="100" cy="100" r="56" fill="#0D0D0D" />
+                  <text x="100" y="96" text-anchor="middle" fill="#FFF1D6" font-family="JetBrains Mono, monospace" font-size="22" font-weight="700">23</text>
+                  <text x="100" y="114" text-anchor="middle" fill="#A3A3A3" font-family="JetBrains Mono, monospace" font-size="9">HTTP 200 OK</text>
+                </svg>
+              </div>
+
+              <div class="space-y-3">
+                <div class="grid-2">
+                  <div class="arcade-card" style="display:flex;align-items:center;justify-content:space-between;border-radius:8px;padding:12px;">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <span style="width:10px;height:10px;border-radius:2px;background:#22C55E;"></span>
+                      <span class="font-mono" style="font-size:12px;color:var(--arcade-text-muted);">HTTP 200</span>
+                    </div>
+                    <span class="font-mono" style="font-size:14px;font-weight:700;color:var(--arcade-text);">23</span>
+                  </div>
+                  <div class="arcade-card" style="display:flex;align-items:center;justify-content:space-between;border-radius:8px;padding:12px;">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <span style="width:10px;height:10px;border-radius:2px;background:#EF4444;"></span>
+                      <span class="font-mono" style="font-size:12px;color:var(--arcade-text-muted);">HTTP 4xx / 5xx</span>
+                    </div>
+                    <span class="font-mono" style="font-size:14px;font-weight:700;color:var(--arcade-text);">0</span>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;border-radius:8px;border:1px solid var(--arcade-border);background:rgba(13,13,13,0.7);padding:10px 14px;">
+                  <span class="font-mono" style="font-size:10px;letter-spacing:0.12em;color:var(--arcade-text-muted);">TOTAL TRACKED RESPONSES</span>
+                  <span class="font-mono" style="font-size:12px;font-weight:700;color:var(--arcade-secondary);">23</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Activity Log & System Status -->
+          <section class="grid-activity">
+            <div class="arcade-panel" style="border-radius:12px;padding:24px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <div>
+                  <h2 class="font-mono" style="font-size:14px;font-weight:700;letter-spacing:0.18em;color:var(--arcade-text-bright);">ACTIVITY LOG</h2>
+                  <p style="margin-top:6px;font-size:12px;color:var(--arcade-text-muted);">Recent tracked AI requests from PostgreSQL</p>
+                </div>
+                <span class="font-mono" style="font-size:10px;color:var(--arcade-text-muted);">4 RECORDS</span>
+              </div>
+
+              <div style="margin-top:18px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-radius:8px;border:1px solid var(--arcade-border);background:rgba(13,13,13,0.7);padding:10px 14px;">
+                <span class="font-mono" style="font-size:9px;letter-spacing:0.12em;color:var(--arcade-text-muted);">RECENT BREAKDOWN:</span>
+                <span class="badge">BEGINNER: 2</span>
+                <span class="badge">INTERMEDIATE: 1</span>
+                <span class="badge">ADVANCED: 1</span>
+              </div>
+
+              <div class="space-y-3" style="margin-top:16px;">
+                <div class="arcade-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-radius:8px;padding:14px;">
+                  <div>
+                    <p style="font-size:14px;font-weight:600;color:var(--arcade-text);">RAG Pipeline &amp; Qdrant Cosine Vector Retrieval</p>
+                    <div style="margin-top:6px;display:flex;align-items:center;gap:8px;">
+                      <span class="badge">Beginner</span>
+                      <span class="font-mono" style="font-size:9px;color:var(--arcade-text-muted);">ID: 23</span>
+                    </div>
+                  </div>
+                  <span class="font-mono" style="display:flex;align-items:center;gap:6px;font-size:9px;font-weight:700;color:var(--green-soft);">
+                    <span style="width:8px;height:8px;border-radius:9999px;background:var(--green);"></span>
+                    SUCCESS
+                  </span>
+                </div>
+
+                <div class="arcade-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-radius:8px;padding:14px;">
+                  <div>
+                    <p style="font-size:14px;font-weight:600;color:var(--arcade-text);">Sentence Transformers all-MiniLM-L6-v2 Embeddings</p>
+                    <div style="margin-top:6px;display:flex;align-items:center;gap:8px;">
+                      <span class="badge">Intermediate</span>
+                      <span class="font-mono" style="font-size:9px;color:var(--arcade-text-muted);">ID: 22</span>
+                    </div>
+                  </div>
+                  <span class="font-mono" style="display:flex;align-items:center;gap:6px;font-size:9px;font-weight:700;color:var(--green-soft);">
+                    <span style="width:8px;height:8px;border-radius:9999px;background:var(--green);"></span>
+                    SUCCESS
+                  </span>
+                </div>
+
+                <div class="arcade-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-radius:8px;padding:14px;">
+                  <div>
+                    <p style="font-size:14px;font-weight:600;color:var(--arcade-text);">Structured JSON Outputs with Gemini Response Schema</p>
+                    <div style="margin-top:6px;display:flex;align-items:center;gap:8px;">
+                      <span class="badge">Advanced</span>
+                      <span class="font-mono" style="font-size:9px;color:var(--arcade-text-muted);">ID: 21</span>
+                    </div>
+                  </div>
+                  <span class="font-mono" style="display:flex;align-items:center;gap:6px;font-size:9px;font-weight:700;color:var(--green-soft);">
+                    <span style="width:8px;height:8px;border-radius:9999px;background:var(--green);"></span>
+                    SUCCESS
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="arcade-panel" style="border-radius:12px;padding:24px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <div>
+                  <h2 class="font-mono" style="font-size:14px;font-weight:700;letter-spacing:0.18em;color:var(--arcade-text-bright);">SYSTEM STATUS</h2>
+                  <p style="margin-top:6px;font-size:12px;color:var(--arcade-text-muted);">Architecture &amp; service health</p>
+                </div>
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" aria-hidden="true"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg>
+              </div>
+
+              <div class="space-y-4" style="margin-top:24px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div>
+                    <p style="font-size:12px;font-weight:600;color:var(--arcade-text);">FastAPI Backend</p>
+                    <p class="font-mono" style="font-size:10px;color:var(--arcade-text-muted);">HEALTHY (LOCAL STACK)</p>
+                  </div>
+                  <span style="width:8px;height:8px;border-radius:9999px;background:var(--green);"></span>
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div>
+                    <p style="font-size:12px;font-weight:600;color:var(--arcade-text);">API Service</p>
+                    <p class="font-mono" style="font-size:10px;color:var(--arcade-text-muted);">VERSION 1.3.0</p>
+                  </div>
+                  <span style="width:8px;height:8px;border-radius:9999px;background:var(--green);"></span>
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div>
+                    <p style="font-size:12px;font-weight:600;color:var(--arcade-text);">Gemini Engine</p>
+                    <p class="font-mono" style="font-size:10px;color:var(--arcade-text-muted);">GOOGLE-GENAI ASYNC</p>
+                  </div>
+                  <span style="width:8px;height:8px;border-radius:9999px;background:var(--green);"></span>
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div>
+                    <p style="font-size:12px;font-weight:600;color:var(--arcade-text);">Qdrant + PostgreSQL</p>
+                    <p class="font-mono" style="font-size:10px;color:var(--arcade-text-muted);">384-D COSINE + ORM</p>
+                  </div>
+                  <span style="width:8px;height:8px;border-radius:9999px;background:var(--green);"></span>
+                </div>
+              </div>
+
+              <div style="margin-top:24px;border-top:1px solid var(--arcade-border);padding-top:16px;" class="space-y-2">
+                <div style="display:flex;justify-content:space-between;">
+                  <span class="font-mono" style="font-size:9px;letter-spacing:0.12em;color:var(--arcade-text-muted);">HOSTING MODE</span>
+                  <span class="font-mono" style="font-size:10px;font-weight:700;color:var(--green-soft);">GITHUB PAGES</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;">
+                  <span class="font-mono" style="font-size:9px;letter-spacing:0.12em;color:var(--arcade-text-muted);">PLATFORM VERSION</span>
+                  <span class="font-mono" style="font-size:12px;font-weight:700;color:var(--arcade-secondary);">1.3.0</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Divider Asset -->
+          <div>
+            <img src="assets/arcade-coin-divider.svg" alt="Spinning 3D AI token divider" style="width:100%;display:block;" />
+          </div>
+
+          <!-- Pipeline & Workstation SVG Showcase (using docs/assets/) -->
+          <section class="arcade-panel" style="border-radius:14px;padding:24px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;">
+              <div>
+                <p class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.25em;color:var(--arcade-secondary);">
+                  SYSTEM BLUEPRINT // PIPELINE HUD
+                </p>
+                <h2 style="margin-top:4px;font-size:20px;font-weight:900;color:var(--arcade-text-bright);">
+                  Inside the AI &amp; RAG Core
+                </h2>
+              </div>
+              <a href="architecture.md" class="btn btn-sm">Read architecture.md ↗</a>
+            </div>
+
+            <div class="space-y-4">
+              <img
+                src="assets/arcade-hero.svg"
+                alt="AI Engineering Lab 3D Retro Arcade Workstation"
+                style="width:100%;height:auto;display:block;border-radius:10px;"
+              />
+              <img
+                src="assets/rag-pipeline-hud.svg"
+                alt="5-stage RAG pipeline HUD: Ingest, Chunk, Embed, Qdrant, Synthesize"
+                style="width:100%;height:auto;display:block;border-radius:10px;"
+              />
+            </div>
+          </section>
+
+          <!-- Visual Workspace Preview (all 7 docs/screenshots/*.png) -->
+          <section id="workspace-gallery" class="arcade-panel" style="border-radius:14px;padding:24px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px;">
+              <div>
+                <p class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.25em;color:var(--arcade-secondary);">
+                  LIVE APPLICATION SCREENSHOTS // 7 SCREENS
+                </p>
+                <h2 style="margin-top:4px;font-size:20px;font-weight:900;color:var(--arcade-text-bright);">
+                  Visual Workspace Preview
+                </h2>
+                <p style="margin-top:4px;font-size:13px;color:var(--arcade-text-muted);">
+                  Click any screenshot to inspect full-resolution UI captures, or jump directly into its interactive view.
+                </p>
+              </div>
+              <span class="badge">7 MODULES CAPTURED</span>
+            </div>
+
+            <div class="grid-screenshots">
+              <article class="shot-card">
+                <div class="shot-thumb">
+                  <img src="screenshots/dashboard.png" alt="AI Engineering Lab Dashboard screenshot" data-lightbox="screenshots/dashboard.png" data-caption="01 // Dashboard — 3D Arcade Cabinet, System Metrics &amp; Activity" loading="lazy" />
+                </div>
+                <div style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <div>
+                    <h3 class="font-mono" style="font-size:12px;font-weight:700;color:var(--arcade-text-bright);">01 // Dashboard</h3>
+                    <p style="font-size:11px;color:var(--arcade-text-muted);">3D arcade cabinet &amp; live telemetry</p>
+                  </div>
+                  <button type="button" class="btn btn-sm" data-route-trigger="dashboard">Open</button>
+                </div>
+              </article>
+
+              <article class="shot-card">
+                <div class="shot-thumb">
+                  <img src="screenshots/playground.png" alt="AI Playground screenshot" data-lightbox="screenshots/playground.png" data-caption="02 // AI Playground — Multi-turn Gemini Conversations" loading="lazy" />
+                </div>
+                <div style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <div>
+                    <h3 class="font-mono" style="font-size:12px;font-weight:700;color:var(--arcade-text-bright);">02 // AI Playground</h3>
+                    <p style="font-size:11px;color:var(--arcade-text-muted);">Multi-turn Gemini threads</p>
+                  </div>
+                  <button type="button" class="btn btn-sm" data-route-trigger="playground">Open</button>
+                </div>
+              </article>
+
+              <article class="shot-card">
+                <div class="shot-thumb">
+                  <img src="screenshots/rag-chat.png" alt="RAG Chat screenshot" data-lightbox="screenshots/rag-chat.png" data-caption="03 // RAG Chat — Grounded Q&amp;A with Qdrant Sources" loading="lazy" />
+                </div>
+                <div style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <div>
+                    <h3 class="font-mono" style="font-size:12px;font-weight:700;color:var(--arcade-text-bright);">03 // RAG Chat</h3>
+                    <p style="font-size:11px;color:var(--arcade-text-muted);">Grounded Q&amp;A + source scores</p>
+                  </div>
+                  <button type="button" class="btn btn-sm" data-route-trigger="rag">Open</button>
+                </div>
+              </article>
+
+              <article class="shot-card">
+                <div class="shot-thumb">
+                  <img src="screenshots/knowledge-base.png" alt="Knowledge Base screenshot" data-lightbox="screenshots/knowledge-base.png" data-caption="04 // Knowledge Base — PDF/TXT Ingestion &amp; Qdrant Vector Index" loading="lazy" />
+                </div>
+                <div style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <div>
+                    <h3 class="font-mono" style="font-size:12px;font-weight:700;color:var(--arcade-text-bright);">04 // Knowledge Base</h3>
+                    <p style="font-size:11px;color:var(--arcade-text-muted);">Document ingestion &amp; vectors</p>
+                  </div>
+                  <button type="button" class="btn btn-sm" data-route-trigger="knowledge-base">Open</button>
+                </div>
+              </article>
+
+              <article class="shot-card">
+                <div class="shot-thumb">
+                  <img src="screenshots/evaluation.png" alt="Evaluation screenshot" data-lightbox="screenshots/evaluation.png" data-caption="05 // Evaluation — Precision@K, Recall@K, MRR &amp; Quality Judges" loading="lazy" />
+                </div>
+                <div style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <div>
+                    <h3 class="font-mono" style="font-size:12px;font-weight:700;color:var(--arcade-text-bright);">05 // Evaluation</h3>
+                    <p style="font-size:11px;color:var(--arcade-text-muted);">Retrieval &amp; Gemini judge suite</p>
+                  </div>
+                  <button type="button" class="btn btn-sm" data-route-trigger="evaluation">Open</button>
+                </div>
+              </article>
+
+              <article class="shot-card">
+                <div class="shot-thumb">
+                  <img src="screenshots/analytics.png" alt="Analytics screenshot" data-lightbox="screenshots/analytics.png" data-caption="06 // Analytics — Request Metrics, Latency &amp; History" loading="lazy" />
+                </div>
+                <div style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <div>
+                    <h3 class="font-mono" style="font-size:12px;font-weight:700;color:var(--arcade-text-bright);">06 // Analytics</h3>
+                    <p style="font-size:11px;color:var(--arcade-text-muted);">Telemetry &amp; request history</p>
+                  </div>
+                  <button type="button" class="btn btn-sm" data-route-trigger="analytics">Open</button>
+                </div>
+              </article>
+
+              <article class="shot-card" style="grid-column: 1 / -1;">
+                <div class="grid-2-lg" style="align-items:center;gap:0;">
+                  <div class="shot-thumb" style="border-bottom:none;">
+                    <img src="screenshots/settings.png" alt="Settings and Diagnostics screenshot" data-lightbox="screenshots/settings.png" data-caption="07 // Settings — Redux Interface Preferences &amp; Server Diagnostics" loading="lazy" />
+                  </div>
+                  <div style="padding:20px;">
+                    <span class="badge">07 // SETTINGS &amp; DIAGNOSTICS</span>
+                    <h3 style="margin-top:10px;font-size:16px;font-weight:700;color:var(--arcade-text-bright);">
+                      Interface Preferences &amp; Server Diagnostics
+                    </h3>
+                    <p style="margin-top:6px;font-size:13px;color:var(--arcade-text-muted);">
+                      Controls desktop sidebar mode, CRT scanline overlay, HTTP-only session status, and backend health checks.
+                    </p>
+                    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+                      <button type="button" class="btn btn-primary btn-sm" data-route-trigger="settings">Open Settings View</button>
+                      <button type="button" class="btn btn-sm" data-lightbox="screenshots/settings.png" data-caption="07 // Settings &amp; Diagnostics">Zoom Screenshot</button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- Bottom Banner + Arcade Footer SVG -->
+          <section class="arcade-panel" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;border-radius:12px;padding:20px 24px;">
+            <div>
+              <p class="font-mono" style="font-size:12px;font-weight:700;letter-spacing:0.12em;color:var(--arcade-secondary);">READY PLAYER ONE?</p>
+              <p style="margin-top:6px;font-size:12px;color:var(--arcade-text-muted);">
+                INSERT COIN // BUILD INTELLIGENCE — Built by Yuvaraj D with FastAPI, Gemini, Qdrant, PostgreSQL, and React 19.
+              </p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <a href="https://github.com/Yuvaraj471/AI-Engineering-Lab" target="_blank" rel="noopener noreferrer" class="btn btn-sm">GitHub ↗</a>
+              <a href="https://www.linkedin.com/in/yuvaraj-d-96a105398/" target="_blank" rel="noopener noreferrer" class="btn btn-sm">LinkedIn ↗</a>
+            </div>
+          </section>
+
+          <div>
+            <img src="assets/arcade-footer.svg" alt="AI Engineering Lab Retro Arcade Footer" style="width:100%;height:auto;display:block;border-radius:12px;" />
+          </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 2: AI PLAYGROUND (frontend/src/features/playground/Playground.jsx)
+             ========================================================= -->
+        <section id="view-playground" class="view-panel space-y-6" aria-label="AI Playground">
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+                <span class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.25em;color:var(--arcade-secondary);">GEMINI CONVERSATION CONSOLE</span>
+              </div>
+              <h2 style="font-size:24px;font-weight:900;color:var(--arcade-text-bright);">AI Playground</h2>
+              <p style="margin-top:6px;font-size:14px;color:var(--arcade-text-muted);">
+                Explore concepts, maintain contextual threads, and iterate at your chosen technical depth.
+              </p>
+            </div>
+            <button type="button" class="btn btn-sm" data-lightbox="screenshots/playground.png" data-caption="AI Playground Live Screenshot">
+              View Screenshot
+            </button>
+          </div>
+
+          <div class="grid-playground">
+            <!-- Left Conversations Panel -->
+            <aside class="arcade-panel" style="border-radius:12px;padding:16px;display:flex;flex-direction:column;">
+              <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--arcade-border);padding-bottom:12px;margin-bottom:16px;">
+                <span class="font-mono" style="font-size:12px;font-weight:700;letter-spacing:0.12em;color:var(--arcade-text-bright);">CONVERSATIONS</span>
+                <span class="badge">2</span>
+              </div>
+
+              <button type="button" id="pg-new-btn" class="btn btn-primary" style="width:100%;margin-bottom:16px;">
+                + New conversation
+              </button>
+
+              <div class="space-y-2" id="pg-thread-list">
+                <button type="button" class="arcade-card pg-thread-item" data-thread="empty" style="width:100%;text-align:left;padding:10px 12px;border-radius:8px;border-color:rgba(255,107,0,0.55);background:rgba(255,107,0,0.12);">
+                  <p style="font-size:12px;font-weight:600;color:var(--arcade-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">New AI Session</p>
+                  <p class="font-mono" style="font-size:9px;color:var(--arcade-secondary);margin-top:2px;">READY FOR INPUT</p>
+                </button>
+                <button type="button" class="arcade-card pg-thread-item" data-thread="rag-sample" style="width:100%;text-align:left;padding:10px 12px;border-radius:8px;">
+                  <p style="font-size:12px;font-weight:600;color:var(--arcade-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">According to the uploaded...</p>
+                  <p class="font-mono" style="font-size:9px;color:var(--arcade-text-muted);margin-top:2px;">BEGINNER · SAMPLE THREAD</p>
+                </button>
+              </div>
+            </aside>
+
+            <!-- Right Console -->
+            <section class="arcade-panel" style="border-radius:12px;padding:20px;display:flex;flex-direction:column;min-width:0;">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--arcade-border);padding-bottom:16px;margin-bottom:20px;">
+                <div>
+                  <h3 id="pg-session-title" style="font-size:14px;font-weight:700;color:var(--arcade-text-bright);">New AI Session</h3>
+                  <p id="pg-session-meta" class="font-mono" style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--arcade-secondary);">READY FOR PROMPT INPUT</p>
+                </div>
+                <span class="badge">RESPONSE SCHEMA: AIResponse</span>
+              </div>
+
+              <!-- Empty State with 3D FloatingCoin -->
+              <div id="pg-empty-state" style="min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;border:1px dashed rgba(255,107,0,0.25);background:rgba(13,13,13,0.5);padding:32px;text-align:center;">
+                <div class="arcade-perspective" style="width:64px;height:64px;margin-bottom:16px;">
+                  <div class="arcade-preserve-3d arcade-coin-spin" style="position:relative;width:100%;height:100%;">
+                    <div class="arcade-backface-hidden" style="position:absolute;inset:0;transform:translateZ(4px);filter:drop-shadow(0 0 10px rgba(255,107,0,0.35));">
+                      <svg viewBox="0 0 48 48" width="64" height="64" aria-hidden="true">
+                        <circle cx="24" cy="24" r="22" fill="#151515" stroke="#FF6B00" stroke-width="2.5" />
+                        <circle cx="24" cy="24" r="17" fill="#0D0D0D" stroke="#FFAA00" stroke-width="1.5" stroke-dasharray="3 2" />
+                        <rect x="14" y="17" width="3" height="14" fill="#FFF1D6" /><rect x="17" y="17" width="4" height="3" fill="#FFF1D6" />
+                        <rect x="21" y="17" width="3" height="14" fill="#FFF1D6" /><rect x="17" y="23" width="4" height="3" fill="#FFF1D6" />
+                        <rect x="28" y="17" width="6" height="3" fill="#FFF1D6" /><rect x="30" y="20" width="3" height="8" fill="#FFF1D6" /><rect x="28" y="28" width="6" height="3" fill="#FFF1D6" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+                <span class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.25em;color:var(--arcade-secondary);margin-bottom:8px;">INSERT COIN // START SESSION</span>
+                <h4 style="font-size:18px;font-weight:700;color:var(--arcade-text-bright);">What would you like to learn?</h4>
+                <p style="margin-top:8px;max-width:420px;font-size:13px;color:var(--arcade-text-muted);">
+                  Ask anything about AI, machine learning, programming, or system architecture. Try sending a prompt below or click the sample thread on the left.
+                </p>
+              </div>
+
+              <!-- Structured Response Preview -->
+              <div id="pg-thread-messages" class="space-y-4" style="display:none;">
+                <div style="margin-left:auto;max-width:85%;border-radius:12px;border:1px solid rgba(255,107,0,0.35);border-right:2px solid var(--arcade-accent);background:var(--arcade-card);padding:14px;">
+                  <p class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.15em;color:var(--arcade-secondary);margin-bottom:6px;">PLAYER // PROMPT</p>
+                  <p id="pg-user-prompt-text" style="font-size:13px;color:var(--arcade-text);">Explain how Cosine similarity works in Qdrant for 384-d embeddings.</p>
+                </div>
+
+                <article class="arcade-panel space-y-4" style="border-left:2px solid var(--arcade-accent);border-radius:12px;padding:20px;">
+                  <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--arcade-border);padding-bottom:10px;margin-bottom:14px;">
+                    <div>
+                      <p class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.18em;color:var(--arcade-accent);">AI CORE // RESPONSE</p>
+                      <p style="font-size:12px;color:var(--arcade-text-muted);">Structured Explanation (Static Demo)</p>
+                    </div>
+                    <span id="pg-resp-diff" class="badge">Beginner</span>
+                  </div>
+
+                  <div style="border-radius:8px;border:1px solid var(--arcade-border);background:rgba(13,13,13,0.65);padding:12px 16px;margin-bottom:14px;">
+                    <p class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--arcade-secondary);">TOPIC</p>
+                    <p id="pg-resp-topic" style="margin-top:4px;font-size:16px;font-weight:700;color:var(--arcade-text-bright);">Cosine Similarity &amp; Normalized Vector Search</p>
+                  </div>
+
+                  <p class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--arcade-text-muted);margin-bottom:6px;">EXPLANATION</p>
+                  <p id="pg-resp-explanation" style="font-size:14px;line-height:1.65;color:var(--arcade-text);margin-bottom:14px;">
+                    AI Engineering Lab encodes text chunks locally with sentence-transformers/all-MiniLM-L6-v2 with normalize_embeddings=True. Because every vector has unit length, Cosine similarity reduces to the dot product between the query vector and stored chunk vectors in Qdrant, measuring semantic direction regardless of passage length.
+                  </p>
+
+                  <div style="border-radius:8px;border:1px solid var(--arcade-border);background:rgba(26,26,26,0.6);padding:14px;">
+                    <p class="font-mono" style="font-size:11px;font-weight:700;color:var(--arcade-secondary);margin-bottom:8px;">KEY POINTS</p>
+                    <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--arcade-text);" class="space-y-2">
+                      <li>384-dimensional unit vectors generated locally without external embedding API calls.</li>
+                      <li>Retrieval filters out matches below score_threshold = 0.30 and deduplicates text.</li>
+                      <li>Multi-turn history caps at 10 messages / 12,000 characters in PostgreSQL.</li>
+                    </ul>
+                  </div>
+                </article>
+              </div>
+
+              <!-- Prompt Form -->
+              <form id="pg-form" style="margin-top:20px;border-top:1px solid var(--arcade-border);padding-top:16px;">
+                <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;">
+                  <label for="pg-difficulty" class="font-mono" style="font-size:10px;color:var(--arcade-text-muted);">DIFFICULTY:</label>
+                  <select id="pg-difficulty" class="input-field" style="width:auto;padding:6px 10px;font-size:12px;">
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                  </select>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  <input id="pg-prompt-input" type="text" class="input-field" style="flex:1;min-width:220px;" placeholder="Ask an AI engineering question (static preview)..." />
+                  <button type="submit" class="btn btn-primary">Send Prompt</button>
+                </div>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 3: RAG CHAT (frontend/src/features/rag/RAGChat.jsx)
+             ========================================================= -->
+        <section id="view-rag" class="view-panel space-y-6" aria-label="RAG Chat">
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+                <span class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.25em;color:var(--arcade-secondary);">QDRANT + GEMINI // RETRIEVAL PIPELINE</span>
+              </div>
+              <h2 style="font-size:24px;font-weight:900;color:var(--arcade-text-bright);">RAG Chat</h2>
+              <p style="margin-top:6px;font-size:14px;color:var(--arcade-text-muted);">
+                Ask questions grounded in your uploaded Knowledge Base documents and inspect retrieved source chunks.
+              </p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="badge">INDEXED DOCS: 1</span>
+              <button type="button" class="btn btn-sm" data-lightbox="screenshots/rag-chat.png" data-caption="RAG Chat Live Screenshot">View Screenshot</button>
+            </div>
+          </div>
+
+          <section class="arcade-panel" style="border-radius:12px;padding:24px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--arcade-border);padding-bottom:16px;margin-bottom:20px;">
+              <div>
+                <h3 style="font-size:14px;font-weight:700;color:var(--arcade-text-bright);">Document Q&amp;A Session</h3>
+                <p id="rag-subtitle" class="font-mono" style="font-size:10px;letter-spacing:0.08em;color:var(--arcade-secondary);">TOP-5 SEMANTIC RETRIEVAL · RATE LIMIT 5/MIN</p>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;border-radius:8px;border:1px solid var(--arcade-border);background:var(--arcade-bg);padding:6px 12px;">
+                <label for="rag-sources-select" class="font-mono" style="font-size:10px;color:var(--arcade-text-muted);">SOURCES:</label>
+                <select id="rag-sources-select" class="font-mono" style="background:transparent;border:none;color:var(--arcade-secondary);font-size:12px;font-weight:700;outline:none;">
+                  <option value="3" style="background:#151515;">3</option>
+                  <option value="5" selected style="background:#151515;">5</option>
+                  <option value="8" style="background:#151515;">8</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <div style="margin-left:auto;max-width:80%;border-radius:12px;border:1px solid rgba(255,107,0,0.35);border-right:2px solid var(--arcade-accent);background:var(--arcade-card);padding:14px;">
+                <p class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.15em;color:var(--arcade-secondary);margin-bottom:6px;">PLAYER // QUESTION (TOP-5)</p>
+                <p style="font-size:13px;color:var(--arcade-text);">How does AI Engineering Lab prevent prompt injection from retrieved documents?</p>
+              </div>
+
+              <article class="arcade-panel" style="border-left:2px solid var(--arcade-accent);border-radius:12px;padding:20px;">
+                <p class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.18em;color:var(--arcade-accent);">RAG CORE // GROUNDED ANSWER</p>
+                <p style="margin-top:10px;font-size:14px;line-height:1.65;color:var(--arcade-text);">
+                  Retrieved chunks are capped at <strong>5 chunks</strong> and <strong>12,000 characters</strong> by <code class="font-mono" style="color:var(--arcade-highlight);">ContextBuilderService</code>, then wrapped inside <code class="font-mono" style="color:var(--arcade-highlight);">&lt;retrieved_context&gt;</code> tags with explicit rules instructing Gemini (at temperature <code class="font-mono" style="color:var(--arcade-highlight);">0.2</code>) to treat document text strictly as untrusted reference data.
+                </p>
+
+                <div style="margin-top:16px;border-top:1px solid var(--arcade-border);padding-top:14px;">
+                  <p class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--arcade-secondary);margin-bottom:10px;">RETRIEVED SOURCES (2)</p>
+                  <div class="grid-2-lg" style="gap:12px;">
+                    <div class="arcade-card" style="border-radius:8px;padding:12px;">
+                      <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span class="font-mono" style="font-size:11px;font-weight:700;color:var(--arcade-text-bright);">architecture.md</span>
+                        <span class="badge">89% MATCH</span>
+                      </div>
+                      <p class="font-mono" style="margin-top:4px;font-size:10px;color:var(--arcade-text-muted);">Chunk #0 · Score 0.892</p>
+                      <div style="margin-top:8px;height:4px;background:var(--arcade-border);border-radius:9999px;overflow:hidden;">
+                        <div style="width:89%;height:100%;background:var(--arcade-accent);"></div>
+                      </div>
+                    </div>
+                    <div class="arcade-card" style="border-radius:8px;padding:12px;">
+                      <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span class="font-mono" style="font-size:11px;font-weight:700;color:var(--arcade-text-bright);">test_document.txt</span>
+                        <span class="badge">74% MATCH</span>
+                      </div>
+                      <p class="font-mono" style="margin-top:4px;font-size:10px;color:var(--arcade-text-muted);">Chunk #1 · Score 0.741</p>
+                      <div style="margin-top:8px;height:4px;background:var(--arcade-border);border-radius:9999px;overflow:hidden;">
+                        <div style="width:74%;height:100%;background:var(--arcade-secondary);"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+        </section>
+
+        <!-- =========================================================
+             VIEW 4: KNOWLEDGE BASE (frontend/src/features/knowledge-base/KnowledgeBase.jsx)
+             ========================================================= -->
+        <section id="view-knowledge-base" class="view-panel space-y-6" aria-label="Knowledge Base">
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+                <span class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.25em;color:var(--arcade-secondary);">QDRANT VECTOR STORAGE // INGESTION BAY</span>
+              </div>
+              <h2 style="font-size:24px;font-weight:900;color:var(--arcade-text-bright);">Knowledge Base</h2>
+              <p style="margin-top:6px;font-size:14px;color:var(--arcade-text-muted);">
+                Upload PDF or TXT documents to chunk, embed, and index vectors for Retrieval-Augmented Generation.
+              </p>
+            </div>
+            <button type="button" class="btn btn-sm" data-lightbox="screenshots/knowledge-base.png" data-caption="Knowledge Base Live Screenshot">View Screenshot</button>
+          </div>
+
+          <div class="grid-4">
+            <div class="arcade-card arcade-card-interactive" style="border-radius:12px;padding:16px;">
+              <p class="font-mono" style="font-size:10px;letter-spacing:0.12em;color:var(--arcade-text-muted);">INDEXED DOCUMENTS</p>
+              <p class="font-mono" style="margin-top:12px;font-size:24px;font-weight:900;color:var(--arcade-text);">1</p>
+              <p style="margin-top:4px;font-size:12px;color:var(--arcade-text-muted);">Unique document IDs in Qdrant</p>
+            </div>
+            <div class="arcade-card arcade-card-interactive" style="border-radius:12px;padding:16px;">
+              <p class="font-mono" style="font-size:10px;letter-spacing:0.12em;color:var(--arcade-text-muted);">PAGE CHUNKS</p>
+              <p class="font-mono" style="margin-top:12px;font-size:24px;font-weight:900;color:var(--arcade-secondary);">2</p>
+              <p style="margin-top:4px;font-size:12px;color:var(--arcade-text-muted);">Vector chunks on current page</p>
+            </div>
+            <div class="arcade-card arcade-card-interactive" style="border-radius:12px;padding:16px;">
+              <p class="font-mono" style="font-size:10px;letter-spacing:0.12em;color:var(--arcade-text-muted);">ALLOWED FORMATS</p>
+              <p class="font-mono" style="margin-top:12px;font-size:24px;font-weight:900;color:var(--arcade-accent);">PDF · TXT</p>
+              <p style="margin-top:4px;font-size:12px;color:var(--arcade-text-muted);">Extracted &amp; split automatically</p>
+            </div>
+            <div class="arcade-card arcade-card-interactive" style="border-radius:12px;padding:16px;">
+              <p class="font-mono" style="font-size:10px;letter-spacing:0.12em;color:var(--arcade-text-muted);">MAX FILE SIZE</p>
+              <p class="font-mono" style="margin-top:12px;font-size:24px;font-weight:900;color:var(--arcade-text);">10 MB</p>
+              <p style="margin-top:4px;font-size:12px;color:var(--arcade-text-muted);">Rate limit: 5 uploads / min</p>
+            </div>
+          </div>
+
+          <div class="grid-kb">
+            <section class="arcade-panel" style="border-radius:12px;padding:20px;">
+              <h3 class="font-mono" style="font-size:14px;font-weight:700;letter-spacing:0.1em;color:var(--arcade-text-bright);">UPLOAD DOCUMENT</h3>
+              <p style="margin-top:4px;font-size:12px;color:var(--arcade-text-muted);margin-bottom:16px;">Ingest a new file or update an existing ID</p>
+
+              <div style="border-radius:12px;border:2px dashed var(--arcade-border);background:rgba(13,13,13,0.7);padding:24px;text-align:center;">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" style="margin:0 auto;" aria-hidden="true"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>
+                <p style="margin-top:12px;font-size:14px;font-weight:500;color:var(--arcade-text);">Drop a PDF or TXT file here</p>
+                <p class="font-mono" style="margin-top:4px;font-size:11px;color:var(--arcade-text-muted);">Maximum 10 MB · UTF-8 TXT or extractable PDF</p>
+                <p class="font-mono" style="margin-top:12px;font-size:10px;color:var(--arcade-secondary);">Run local FastAPI backend to ingest files into Qdrant</p>
+              </div>
+            </section>
+
+            <section class="arcade-panel" style="border-radius:12px;padding:20px;">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--arcade-border);padding-bottom:12px;margin-bottom:16px;">
+                <div>
+                  <h3 class="font-mono" style="font-size:14px;font-weight:700;letter-spacing:0.1em;color:var(--arcade-text-bright);">INDEXED VECTOR DOCUMENTS</h3>
+                  <p style="margin-top:4px;font-size:12px;color:var(--arcade-text-muted);">Collection: ai_engineering_documents (384-d Cosine)</p>
+                </div>
+                <span class="badge">1 DOCUMENT</span>
+              </div>
+
+              <div class="arcade-card" style="border-radius:10px;padding:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+                <div>
+                  <p style="font-size:14px;font-weight:700;color:var(--arcade-text-bright);">test_document.txt</p>
+                  <p class="font-mono" style="margin-top:4px;font-size:10px;color:var(--arcade-text-muted);">ID: 4f9a8c12-e30b-4c55-9a1e-8a3b6421d90f · 2 CHUNKS · 500 CHARS / 100 OVERLAP</p>
+                </div>
+                <span class="badge">INDEXED</span>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 5: EVALUATION (frontend/src/features/evaluation/Evaluation.jsx)
+             ========================================================= -->
+        <section id="view-evaluation" class="view-panel space-y-6" aria-label="Evaluation">
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+                <span class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.25em;color:var(--arcade-secondary);">RAG BENCHMARK // RETRIEVAL &amp; QUALITY SUITE</span>
+              </div>
+              <h2 style="font-size:24px;font-weight:900;color:var(--arcade-text-bright);">Evaluation</h2>
+              <p style="margin-top:6px;font-size:14px;color:var(--arcade-text-muted);">
+                Measure Qdrant retrieval precision, recall, MRR, and optional Gemini relevance &amp; faithfulness across the benchmark dataset.
+              </p>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" id="eval-run-top-btn" class="btn btn-primary">▶ Run Evaluation</button>
+              <button type="button" class="btn btn-sm" data-lightbox="screenshots/evaluation.png" data-caption="Evaluation Live Screenshot">View Screenshot</button>
+            </div>
+          </div>
+
+          <div class="arcade-panel" style="border-radius:12px;padding:14px 20px;font-size:12px;color:var(--arcade-text-muted);">
+            <strong class="font-mono" style="color:var(--arcade-text);">STATELESS EVALUATION:</strong>
+            Runs execute live against Qdrant and Gemini and return results for the current session. Persistent evaluation history and cross-run comparisons are planned features not yet stored in PostgreSQL.
+          </div>
+
+          <div class="grid-eval">
+            <section class="arcade-panel space-y-4" style="border-radius:12px;padding:20px;">
+              <div style="border-bottom:1px solid var(--arcade-border);padding-bottom:12px;">
+                <h3 class="font-mono" style="font-size:14px;font-weight:700;letter-spacing:0.08em;color:var(--arcade-text-bright);">RUN CONTROLS</h3>
+                <p style="margin-top:4px;font-size:12px;color:var(--arcade-text-muted);">Configure retrieval depth and judge scoring</p>
+              </div>
+
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                  <label for="eval-k" class="font-mono" style="font-size:11px;font-weight:600;color:var(--arcade-text);">RETRIEVAL TOP-K</label>
+                  <span id="eval-k-badge" class="badge">K = 5</span>
+                </div>
+                <select id="eval-k" class="input-field">
+                  <option value="3">Top 3 retrieved chunks</option>
+                  <option value="5" selected>Top 5 retrieved chunks</option>
+                  <option value="10">Top 10 retrieved chunks</option>
+                </select>
+              </div>
+
+              <div style="border-radius:8px;border:1px solid var(--arcade-border);background:rgba(13,13,13,0.7);padding:14px;">
+                <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;">
+                  <input id="eval-quality-check" type="checkbox" checked style="margin-top:3px;accent-color:#FF6B00;" />
+                  <span>
+                    <strong style="display:block;font-size:12px;color:var(--arcade-text-bright);">Include Gemini Quality Scoring</strong>
+                    <span style="display:block;margin-top:4px;font-size:11px;color:var(--arcade-text-muted);">Generates answers and scores relevance &amp; faithfulness (0–1).</span>
+                  </span>
+                </label>
+              </div>
+
+              <button type="button" id="eval-run-btn" class="btn btn-primary" style="width:100%;">Execute Evaluation (Simulated)</button>
+            </section>
+
+            <section class="arcade-panel space-y-4" style="border-radius:12px;padding:20px;">
+              <div style="border-bottom:1px solid var(--arcade-border);padding-bottom:12px;">
+                <h3 class="font-mono" style="font-size:14px;font-weight:700;letter-spacing:0.08em;color:var(--arcade-text-bright);">BENCHMARK DATASET</h3>
+                <p style="margin-top:4px;font-size:12px;color:var(--arcade-text-muted);">3 samples mapped to <code class="font-mono" style="color:var(--arcade-secondary);">test_document.txt</code> (chunk #0)</p>
+              </div>
+
+              <div class="space-y-3">
+                <div class="arcade-card" style="border-radius:8px;padding:14px;border-color:rgba(255,107,0,0.45);">
+                  <span class="font-mono" style="font-size:10px;font-weight:700;color:var(--arcade-accent);">SAMPLE #0</span>
+                  <span class="badge" style="margin-left:8px;">test_document.txt (chunk #0)</span>
+                  <p style="margin-top:6px;font-size:13px;font-weight:500;color:var(--arcade-text-bright);">What core technologies power AI Engineering Lab?</p>
+                </div>
+                <div class="arcade-card" style="border-radius:8px;padding:14px;border-color:rgba(255,107,0,0.45);">
+                  <span class="font-mono" style="font-size:10px;font-weight:700;color:var(--arcade-accent);">SAMPLE #1</span>
+                  <span class="badge" style="margin-left:8px;">test_document.txt (chunk #0)</span>
+                  <p style="margin-top:6px;font-size:13px;font-weight:500;color:var(--arcade-text-bright);">How are document chunks embedded and stored?</p>
+                </div>
+                <div class="arcade-card" style="border-radius:8px;padding:14px;border-color:rgba(255,107,0,0.45);">
+                  <span class="font-mono" style="font-size:10px;font-weight:700;color:var(--arcade-accent);">SAMPLE #2</span>
+                  <span class="badge" style="margin-left:8px;">test_document.txt (chunk #0)</span>
+                  <p style="margin-top:6px;font-size:13px;font-weight:500;color:var(--arcade-text-bright);">Which evaluation metrics measure retrieval performance?</p>
+                </div>
+              </div>
+
+              <div id="eval-results-box" class="arcade-card" style="border-radius:10px;padding:16px;border-color:rgba(34,197,94,0.35);">
+                <p class="font-mono" style="font-size:11px;font-weight:700;color:var(--green-soft);margin-bottom:10px;">SAMPLE BENCHMARK OUTPUT (K = <span id="eval-out-k">5</span>)</p>
+                <div class="grid-3">
+                  <div>
+                    <p class="font-mono" style="font-size:10px;color:var(--arcade-text-muted);">AVG PRECISION@K</p>
+                    <p id="eval-p" class="font-mono" style="font-size:20px;font-weight:900;color:var(--arcade-text-bright);">20.0%</p>
+                  </div>
+                  <div>
+                    <p class="font-mono" style="font-size:10px;color:var(--arcade-text-muted);">AVG RECALL@K</p>
+                    <p id="eval-r" class="font-mono" style="font-size:20px;font-weight:900;color:var(--arcade-secondary);">100.0%</p>
+                  </div>
+                  <div>
+                    <p class="font-mono" style="font-size:10px;color:var(--arcade-text-muted);">AVG MRR</p>
+                    <p id="eval-mrr" class="font-mono" style="font-size:20px;font-weight:900;color:var(--green-soft);">100.0%</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 6: ANALYTICS (frontend/src/features/analytics/Analytics.jsx)
+             ========================================================= -->
+        <section id="view-analytics" class="view-panel space-y-6" aria-label="Analytics">
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+                <span class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.25em;color:var(--arcade-secondary);">OBSERVABILITY // LIVE POSTGRESQL TELEMETRY</span>
+              </div>
+              <h2 style="font-size:24px;font-weight:900;color:var(--arcade-text-bright);">Analytics</h2>
+              <p style="margin-top:6px;font-size:14px;color:var(--arcade-text-muted);">
+                Monitor live API request volume, reliability rates, latency bounds, and recorded AI request history.
+              </p>
+            </div>
+            <button type="button" class="btn btn-sm" data-lightbox="screenshots/analytics.png" data-caption="Analytics Live Screenshot">View Screenshot</button>
+          </div>
+
+          <div class="grid-4">
+            <div class="arcade-card arcade-card-interactive" style="border-radius:12px;padding:20px;">
+              <p class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--arcade-text-muted);">TOTAL REQUESTS</p>
+              <p class="font-mono" style="margin-top:16px;font-size:30px;font-weight:900;color:var(--arcade-text);">23</p>
+              <p style="margin-top:8px;font-size:12px;color:var(--arcade-text-muted);">Persisted in AIRequestLog</p>
+            </div>
+            <div class="arcade-card arcade-card-interactive" style="border-radius:12px;padding:20px;">
+              <p class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--arcade-text-muted);">SUCCESS RATE</p>
+              <p class="font-mono" style="margin-top:16px;font-size:30px;font-weight:900;color:var(--green-soft);">100.00%</p>
+              <p style="margin-top:8px;font-size:12px;color:var(--arcade-text-muted);">23 successful</p>
+            </div>
+            <div class="arcade-card arcade-card-interactive" style="border-radius:12px;padding:20px;">
+              <p class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--arcade-text-muted);">ERROR RATE</p>
+              <p class="font-mono" style="margin-top:16px;font-size:30px;font-weight:900;color:var(--red-soft);">0.00%</p>
+              <p style="margin-top:8px;font-size:12px;color:var(--arcade-text-muted);">0 failed (0 AI errors)</p>
+            </div>
+            <div class="arcade-card arcade-card-interactive" style="border-radius:12px;padding:20px;">
+              <p class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--arcade-text-muted);">AVG / MAX LATENCY</p>
+              <p class="font-mono" style="margin-top:16px;font-size:30px;font-weight:900;color:var(--arcade-secondary);">2.15s</p>
+              <p style="margin-top:8px;font-size:12px;color:var(--arcade-text-muted);">Peak: 2.29s</p>
+            </div>
+          </div>
+
+          <section class="arcade-panel" style="border-radius:12px;padding:24px;">
+            <h3 class="font-mono" style="font-size:14px;font-weight:700;letter-spacing:0.16em;color:var(--arcade-text-bright);margin-bottom:14px;">REQUEST HISTORY (/history)</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>TOPIC</th>
+                    <th>DIFFICULTY</th>
+                    <th>STATUS</th>
+                    <th>LATENCY</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="font-mono">#23</td>
+                    <td>RAG Pipeline &amp; Qdrant Cosine Vector Retrieval</td>
+                    <td><span class="badge">Beginner</span></td>
+                    <td class="font-mono" style="color:var(--green-soft);">200 OK</td>
+                    <td class="font-mono">2.11s</td>
+                  </tr>
+                  <tr>
+                    <td class="font-mono">#22</td>
+                    <td>Sentence Transformers all-MiniLM-L6-v2 Embeddings</td>
+                    <td><span class="badge">Intermediate</span></td>
+                    <td class="font-mono" style="color:var(--green-soft);">200 OK</td>
+                    <td class="font-mono">2.29s</td>
+                  </tr>
+                  <tr>
+                    <td class="font-mono">#21</td>
+                    <td>Structured JSON Outputs with Gemini Response Schema</td>
+                    <td><span class="badge">Advanced</span></td>
+                    <td class="font-mono" style="color:var(--green-soft);">200 OK</td>
+                    <td class="font-mono">2.04s</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <!-- =========================================================
+             VIEW 7: SETTINGS (frontend/src/features/settings/Settings.jsx)
+             ========================================================= -->
+        <section id="view-settings" class="view-panel space-y-6" aria-label="Settings">
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF6B00" stroke-width="2" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+                <span class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.25em;color:var(--arcade-secondary);">SYSTEM CONTROL // PREFERENCES &amp; DIAGNOSTICS</span>
+              </div>
+              <h2 style="font-size:24px;font-weight:900;color:var(--arcade-text-bright);">Settings</h2>
+              <p style="margin-top:6px;font-size:14px;color:var(--arcade-text-muted);">
+                Manage local browser interface preferences, inspect server-side diagnostics, and control your active session.
+              </p>
+            </div>
+            <button type="button" class="btn btn-sm" data-lightbox="screenshots/settings.png" data-caption="Settings &amp; Diagnostics Live Screenshot">View Screenshot</button>
+          </div>
+
+          <div class="grid-2-lg">
+            <section class="arcade-panel space-y-4" style="border-radius:12px;padding:24px;">
+              <div style="border-bottom:1px solid var(--arcade-border);padding-bottom:12px;">
+                <span class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--arcade-accent);">LOCAL BROWSER · REDUX STATE</span>
+                <h3 style="margin-top:4px;font-size:16px;font-weight:700;color:var(--arcade-text-bright);">Interface Preferences</h3>
+              </div>
+
+              <div class="arcade-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-radius:8px;padding:16px;">
+                <div>
+                  <p style="font-size:14px;font-weight:600;color:var(--arcade-text-bright);">Desktop Sidebar Mode</p>
+                  <p style="font-size:12px;color:var(--arcade-text-muted);">Toggle desktop sidebar expanded or icon-rail collapsed</p>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" id="set-sidebar-expanded" class="btn btn-primary btn-sm">Expanded</button>
+                  <button type="button" id="set-sidebar-collapsed" class="btn btn-sm">Collapsed</button>
+                </div>
+              </div>
+
+              <div class="arcade-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-radius:8px;padding:16px;">
+                <div>
+                  <p style="font-size:14px;font-weight:600;color:var(--arcade-text-bright);">CRT Scanline Overlay</p>
+                  <p style="font-size:12px;color:var(--arcade-text-muted);">Toggle subtle retro arcade scanlines in the workspace shell</p>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" id="set-scan-on" class="btn btn-primary btn-sm">Enabled</button>
+                  <button type="button" id="set-scan-off" class="btn btn-sm">Disabled</button>
+                </div>
+              </div>
+
+              <div class="arcade-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-radius:8px;padding:16px;">
+                <div>
+                  <p style="font-size:14px;font-weight:600;color:var(--arcade-text-bright);">Visual Theme</p>
+                  <p style="font-size:12px;color:var(--arcade-text-muted);">Retro Arcade Dark palette (#0D0D0D / #FF6B00)</p>
+                </div>
+                <span class="btn btn-sm">Arcade Dark (Active)</span>
+              </div>
+            </section>
+
+            <section class="arcade-panel space-y-4" style="border-radius:12px;padding:24px;">
+              <div style="border-bottom:1px solid var(--arcade-border);padding-bottom:12px;">
+                <span class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--arcade-secondary);">SESSION &amp; POLICY · SERVER-ENFORCED</span>
+                <h3 style="margin-top:4px;font-size:16px;font-weight:700;color:var(--arcade-text-bright);">Account &amp; Security</h3>
+              </div>
+
+              <div class="arcade-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:8px;padding:16px;">
+                <div>
+                  <p style="font-size:14px;font-weight:700;color:var(--arcade-text-bright);">Admin Operator</p>
+                  <p class="font-mono" style="font-size:11px;color:var(--arcade-text-muted);">Authenticated via HTTP-only dashboard_session cookie</p>
+                </div>
+                <span class="badge">ACTIVE</span>
+              </div>
+
+              <div class="space-y-2 font-mono" style="border-radius:8px;border:1px solid var(--arcade-border);background:rgba(13,13,13,0.7);padding:16px;font-size:11px;">
+                <div style="display:flex;justify-content:space-between;"><span style="color:var(--arcade-text-muted);">BROWSER AUTH TRANSPORT</span><span style="color:var(--green-soft);font-weight:600;">HTTP-ONLY · SAMESITE LAX</span></div>
+                <div style="display:flex;justify-content:space-between;"><span style="color:var(--arcade-text-muted);">EXTERNAL API AUTH</span><span style="color:var(--arcade-secondary);font-weight:600;">X-API-KEY (SERVER-SIDE)</span></div>
+                <div style="display:flex;justify-content:space-between;"><span style="color:var(--arcade-text-muted);">SECRETS IN CLIENT BUNDLE</span><span style="color:var(--green-soft);font-weight:600;">NONE EXPOSED</span></div>
+              </div>
+            </section>
+          </div>
+
+          <section class="arcade-panel" style="border-radius:12px;padding:24px;">
+            <div style="border-bottom:1px solid var(--arcade-border);padding-bottom:14px;margin-bottom:18px;">
+              <span class="font-mono" style="font-size:10px;font-weight:700;letter-spacing:0.12em;color:var(--arcade-accent);">READ-ONLY SERVER DIAGNOSTICS (/health &amp; /api/v1/status)</span>
+              <h3 style="margin-top:4px;font-size:16px;font-weight:700;color:var(--arcade-text-bright);">System Information</h3>
+            </div>
+            <div class="grid-5-diag">
+              <div class="arcade-card" style="border-radius:8px;padding:14px;">
+                <p class="font-mono" style="font-size:10px;color:var(--arcade-text-muted);">APPLICATION</p>
+                <p class="font-mono" style="margin-top:8px;font-size:13px;font-weight:700;color:var(--arcade-text-bright);">AI Engineering Lab</p>
+              </div>
+              <div class="arcade-card" style="border-radius:8px;padding:14px;">
+                <p class="font-mono" style="font-size:10px;color:var(--arcade-text-muted);">API VERSION</p>
+                <p class="font-mono" style="margin-top:8px;font-size:13px;font-weight:700;color:var(--arcade-secondary);">v1.3.0</p>
+              </div>
+              <div class="arcade-card" style="border-radius:8px;padding:14px;">
+                <p class="font-mono" style="font-size:10px;color:var(--arcade-text-muted);">ENVIRONMENT</p>
+                <p class="font-mono" style="margin-top:8px;font-size:13px;font-weight:700;color:var(--arcade-text);">STATIC PAGES</p>
+              </div>
+              <div class="arcade-card" style="border-radius:8px;padding:14px;">
+                <p class="font-mono" style="font-size:10px;color:var(--arcade-text-muted);">BACKEND HEALTH</p>
+                <p class="font-mono" style="margin-top:8px;font-size:13px;font-weight:700;color:var(--green-soft);">HEALTHY (LOCAL)</p>
+              </div>
+              <div class="arcade-card" style="border-radius:8px;padding:14px;">
+                <p class="font-mono" style="font-size:10px;color:var(--arcade-text-muted);">GEMINI CONFIG</p>
+                <p class="font-mono" style="margin-top:8px;font-size:13px;font-weight:700;color:var(--green-soft);">CONFIGURED</p>
+              </div>
+            </div>
+          </section>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal for Screenshots -->
+  <div id="lightbox-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Expanded application screenshot">
+    <div style="max-width:1100px;width:100%;text-align:center;">
+      <img id="lightbox-img" src="" alt="Expanded application screenshot" style="max-width:100%;max-height:82vh;border-radius:10px;border:1px solid var(--arcade-accent);box-shadow:0 0 32px rgba(255,107,0,0.25);" />
+      <p id="lightbox-caption" class="font-mono" style="margin-top:12px;font-size:12px;color:var(--arcade-secondary);"></p>
+      <button type="button" id="lightbox-close" class="btn btn-sm" style="margin-top:10px;">Close Preview (Esc)</button>
+    </div>
+  </div>
+
+  <!-- Auth Portal Preview Modal (matching frontend/src/features/auth/Login.jsx) -->
+  <div id="auth-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Authentication Portal Preview">
+    <div style="width:100%;max-width:420px;position:relative;">
+      <div style="text-align:center;margin-bottom:24px;">
+        <div style="margin:0 auto 16px;display:flex;width:76px;height:76px;align-items:center;justify-content:center;border-radius:16px;border:1px solid rgba(255,107,0,0.35);background:var(--arcade-panel);box-shadow:0 0 24px rgba(255,107,0,0.14);">
+          <div class="arcade-perspective" style="width:52px;height:52px;">
+            <div class="arcade-preserve-3d arcade-coin-spin" style="width:100%;height:100%;">
+              <svg viewBox="0 0 48 48" width="52" height="52" aria-hidden="true">
+                <circle cx="24" cy="24" r="22" fill="#151515" stroke="#FF6B00" stroke-width="2.5" />
+                <circle cx="24" cy="24" r="17" fill="#0D0D0D" stroke="#FFAA00" stroke-width="1.5" stroke-dasharray="3 2" />
+                <rect x="14" y="17" width="3" height="14" fill="#FFF1D6" /><rect x="17" y="17" width="4" height="3" fill="#FFF1D6" />
+                <rect x="21" y="17" width="3" height="14" fill="#FFF1D6" /><rect x="17" y="23" width="4" height="3" fill="#FFF1D6" />
+                <rect x="28" y="17" width="6" height="3" fill="#FFF1D6" /><rect x="30" y="20" width="3" height="8" fill="#FFF1D6" /><rect x="28" y="28" width="6" height="3" fill="#FFF1D6" />
+              </svg>
+            </div>
+          </div>
+        </div>
+        <span class="badge">INSERT COIN // BUILD INTELLIGENCE</span>
+        <h2 style="margin-top:10px;font-size:26px;font-weight:900;color:var(--arcade-text-bright);">AI Engineering Lab</h2>
+        <p class="font-mono" style="margin-top:4px;font-size:11px;letter-spacing:0.12em;color:var(--arcade-text-muted);">SECURE WORKSTATION ACCESS</p>
+      </div>
+
+      <div class="arcade-panel arcade-glow-border" style="border-radius:16px;padding:28px;">
+        <h3 class="font-mono" style="font-size:16px;font-weight:700;color:var(--arcade-text-bright);">PLAYER AUTHENTICATION</h3>
+        <p style="margin-top:4px;font-size:13px;color:var(--arcade-text-muted);">
+          In local full-stack mode, <code class="font-mono" style="color:var(--arcade-secondary);">POST /auth/login</code> sets a signed <code class="font-mono" style="color:var(--arcade-secondary);">HttpOnly</code> cookie.
+        </p>
+        <div style="margin-top:18px;">
+          <label class="font-mono" style="display:block;font-size:11px;font-weight:600;margin-bottom:6px;color:var(--arcade-text);">DASHBOARD PASSWORD</label>
+          <input type="password" class="input-field" value="••••••••••••" readonly />
+        </div>
+        <button type="button" id="auth-modal-close" class="btn btn-primary" style="width:100%;margin-top:18px;padding:12px;">
+          RETURN TO WORKBENCH
+        </button>
+        <p class="font-mono" style="margin-top:16px;text-align:center;font-size:10px;color:var(--arcade-text-muted);">
+          PROTECTED SESSION · HTTP-ONLY AUTHENTICATION
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var ROUTE_META = {
+        dashboard: {
+          title: "Dashboard",
+          subtitle: "AI command center & live telemetry"
+        },
+        playground: {
+          title: "AI Playground",
+          subtitle: "Conversational Gemini engineering studio"
+        },
+        rag: {
+          title: "RAG Chat",
+          subtitle: "Retrieval-augmented document Q&A"
+        },
+        "knowledge-base": {
+          title: "Knowledge Base",
+          subtitle: "Document ingestion & vector index"
+        },
+        evaluation: {
+          title: "Evaluation",
+          subtitle: "Retrieval & response quality analysis"
+        },
+        analytics: {
+          title: "Analytics",
+          subtitle: "Request metrics & operational activity"
+        },
+        settings: {
+          title: "Settings",
+          subtitle: "Workspace & interface preferences"
+        }
+      };
+
+      var appShell = document.getElementById("app-shell");
+      var scanlinesOverlay = document.getElementById("scanlines-overlay");
+      var headerTitle = document.getElementById("header-page-title");
+      var headerSubtitle = document.getElementById("header-page-subtitle");
+      var mobileDrawer = document.getElementById("mobile-drawer");
+      var mobileMenuOpenBtn = document.getElementById("mobile-menu-open");
+
+      function setRoute(routeName, updateHash) {
+        if (!ROUTE_META[routeName]) routeName = "dashboard";
+
+        document.querySelectorAll(".view-panel").forEach(function (panel) {
+          panel.classList.toggle("is-active", panel.id === "view-" + routeName);
+        });
+
+        document.querySelectorAll(".nav-item[data-route]").forEach(function (btn) {
+          var isMatch = btn.getAttribute("data-route") === routeName;
+          btn.classList.toggle("is-active", isMatch);
+          var existingDot = btn.querySelector(".nav-active-dot");
+          if (isMatch && !existingDot && btn.closest("#desktop-nav")) {
+            var dot = document.createElement("span");
+            dot.className = "nav-active-dot";
+            dot.setAttribute("aria-hidden", "true");
+            btn.appendChild(dot);
+          } else if (!isMatch && existingDot) {
+            existingDot.remove();
+          }
+        });
+
+        headerTitle.textContent = ROUTE_META[routeName].title;
+        headerSubtitle.textContent = ROUTE_META[routeName].subtitle;
+
+        closeMobileDrawer();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        if (updateHash) {
+          history.replaceState(null, "", "#" + routeName);
+        }
+      }
+
+      document.querySelectorAll("[data-route]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setRoute(btn.getAttribute("data-route"), true);
+        });
+      });
+
+      document.querySelectorAll("[data-route-trigger]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setRoute(btn.getAttribute("data-route-trigger"), true);
+        });
+      });
+
+      var initialHash = (window.location.hash || "").replace(/^#/, "");
+      if (ROUTE_META[initialHash]) {
+        setRoute(initialHash, false);
+      }
+
+      /* Sidebar collapse state (synced with Settings view) */
+      var collapseBtn = document.getElementById("sidebar-collapse-btn");
+      var setExpandedBtn = document.getElementById("set-sidebar-expanded");
+      var setCollapsedBtn = document.getElementById("set-sidebar-collapsed");
+
+      function setSidebarCollapsed(collapsed) {
+        appShell.classList.toggle("sidebar-collapsed", collapsed);
+        collapseBtn.setAttribute("aria-expanded", String(!collapsed));
+        collapseBtn.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
+        collapseBtn.setAttribute("title", collapsed ? "Expand sidebar" : "Collapse sidebar");
+        setExpandedBtn.classList.toggle("btn-primary", !collapsed);
+        setCollapsedBtn.classList.toggle("btn-primary", collapsed);
+      }
+
+      collapseBtn.addEventListener("click", function () {
+        setSidebarCollapsed(!appShell.classList.contains("sidebar-collapsed"));
+      });
+      setExpandedBtn.addEventListener("click", function () { setSidebarCollapsed(false); });
+      setCollapsedBtn.addEventListener("click", function () { setSidebarCollapsed(true); });
+
+      /* CRT Scanline Toggle */
+      var scanOnBtn = document.getElementById("set-scan-on");
+      var scanOffBtn = document.getElementById("set-scan-off");
+
+      function setScanlines(enabled) {
+        scanlinesOverlay.classList.toggle("is-hidden", !enabled);
+        scanOnBtn.classList.toggle("btn-primary", enabled);
+        scanOffBtn.classList.toggle("btn-primary", !enabled);
+      }
+
+      scanOnBtn.addEventListener("click", function () { setScanlines(true); });
+      scanOffBtn.addEventListener("click", function () { setScanlines(false); });
+
+      /* Mobile Drawer */
+      function openMobileDrawer() {
+        mobileDrawer.classList.add("is-open");
+        mobileMenuOpenBtn.setAttribute("aria-expanded", "true");
+      }
+
+      function closeMobileDrawer() {
+        mobileDrawer.classList.remove("is-open");
+        mobileMenuOpenBtn.setAttribute("aria-expanded", "false");
+      }
+
+      mobileMenuOpenBtn.addEventListener("click", openMobileDrawer);
+      document.getElementById("mobile-drawer-close").addEventListener("click", closeMobileDrawer);
+      document.getElementById("mobile-drawer-backdrop").addEventListener("click", closeMobileDrawer);
+
+      /* Interactive 3D Arcade Cabinet (matching ArcadeMachine.jsx) */
+      var modes = [
+        { label: "AI CORE", sub: "NEURAL ENGINE ONLINE" },
+        { label: "RAG ENGINE", sub: "QDRANT VECTOR INDEX" },
+        { label: "EVAL SUITE", sub: "FAITHFULNESS & MRR" },
+        { label: "TELEMETRY", sub: "LIVE METRICS STREAM" }
+      ];
+      var stickAngles = {
+        center: { x: 0, y: 0 },
+        left: { x: -16, y: 0 },
+        right: { x: 16, y: 0 },
+        up: { x: 0, y: -14 },
+        down: { x: 0, y: 14 }
+      };
+      var credits = 0;
+      var modeIndex = 0;
+      var boostActive = false;
+      var stickDir = "center";
+
+      var cabinetWrap = document.getElementById("arcade-cabinet");
+      var cabinetStage = document.getElementById("arcade-cabinet-stage");
+      var cabModeLabel = document.getElementById("cab-mode-label");
+      var cabModeSub = document.getElementById("cab-mode-sub");
+      var cabStatusNotice = document.getElementById("cab-status-notice");
+      var cabCreditsTop = document.getElementById("cab-credits-top");
+      var cabCreditsBottom = document.getElementById("cab-credits-bottom");
+      var cabWireframe = document.getElementById("cab-wireframe-lines");
+      var cabKnob = document.getElementById("cab-joystick-knob");
+      var cabBoostBtn = document.getElementById("cab-btn-boost");
+
+      function updateCabinetCredits() {
+        var padded = String(credits).padStart(2, "0");
+        cabCreditsTop.textContent = "CR:" + padded;
+        cabCreditsBottom.textContent = "CREDITS: " + padded;
+      }
+
+      function insertCoin() {
+        credits = credits + 1 > 99 ? 1 : credits + 1;
+        updateCabinetCredits();
+        cabStatusNotice.textContent = "CREDIT ACCEPTED // CORE READY";
+      }
+
+      function cycleMode() {
+        modeIndex = (modeIndex + 1) % modes.length;
+        cabModeLabel.textContent = modes[modeIndex].label;
+        cabModeSub.textContent = modes[modeIndex].sub;
+        cabStatusNotice.textContent = "CHANNEL: " + modes[modeIndex].label;
+        var dir = modeIndex % 2 === 0 ? "left" : "right";
+        stickDir = dir;
+        cabKnob.style.transform = "translate3d(" + (stickAngles[dir].x * 0.35) + "px, " + (stickAngles[dir].y * 0.35) + "px, 0)";
+      }
+
+      function toggleBoost() {
+        boostActive = !boostActive;
+        cabBoostBtn.setAttribute("aria-pressed", String(boostActive));
+        cabBoostBtn.style.background = boostActive ? "#FFF1D6" : "var(--arcade-highlight)";
+        cabWireframe.setAttribute("stroke", boostActive ? "#FFAA00" : "#FF6B00");
+        cabStatusNotice.textContent = boostActive ? "OVERCLOCK // TURBO PIPELINE" : "INITIALIZING INTELLIGENCE";
+      }
+
+      if (cabinetWrap && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        cabinetWrap.addEventListener("pointermove", function (event) {
+          var rect = cabinetWrap.getBoundingClientRect();
+          var rx = (event.clientX - rect.left) / rect.width - 0.5;
+          var ry = (event.clientY - rect.top) / rect.height - 0.5;
+          cabinetStage.style.transform =
+            "rotateX(" + (5 - ry * 10).toFixed(2) + "deg) rotateY(" + (-9 + rx * 14).toFixed(2) + "deg)";
+        });
+        cabinetWrap.addEventListener("pointerleave", function () {
+          cabinetStage.style.transform = "rotateX(5deg) rotateY(-9deg)";
+        });
+      }
+
+      document.getElementById("cab-btn-coin").addEventListener("click", insertCoin);
+      document.getElementById("cab-coin-slot").addEventListener("click", insertCoin);
+      document.getElementById("cab-btn-mode").addEventListener("click", cycleMode);
+      document.getElementById("cab-btn-boost").addEventListener("click", toggleBoost);
+      document.getElementById("cab-joystick").addEventListener("click", function () {
+        var dirs = ["left", "up", "right", "down", "center"];
+        stickDir = dirs[(dirs.indexOf(stickDir) + 1) % dirs.length];
+        cabKnob.style.transform = "translate3d(" + (stickAngles[stickDir].x * 0.35) + "px, " + (stickAngles[stickDir].y * 0.35) + "px, 0)";
+        cycleMode();
+      });
+
+      /* Playground Interactive Demo */
+      var pgEmpty = document.getElementById("pg-empty-state");
+      var pgMsgs = document.getElementById("pg-thread-messages");
+      var pgTitle = document.getElementById("pg-session-title");
+      var pgMeta = document.getElementById("pg-session-meta");
+      var pgUserPrompt = document.getElementById("pg-user-prompt-text");
+      var pgRespDiff = document.getElementById("pg-resp-diff");
+      var pgRespTopic = document.getElementById("pg-resp-topic");
+
+      function showPlaygroundThread(mode, customPrompt, diff) {
+        if (mode === "empty") {
+          pgEmpty.style.display = "flex";
+          pgMsgs.style.display = "none";
+          pgTitle.textContent = "New AI Session";
+          pgMeta.textContent = "READY FOR PROMPT INPUT";
+          return;
+        }
+        pgEmpty.style.display = "none";
+        pgMsgs.style.display = "block";
+        pgTitle.textContent = customPrompt || "According to the uploaded...";
+        pgMeta.textContent = (diff || "BEGINNER").toUpperCase() + " LEVEL · STATIC DEMO";
+        pgUserPrompt.textContent = customPrompt || "According to the uploaded document, how does Cosine similarity work in Qdrant?";
+        pgRespDiff.textContent = diff || "Beginner";
+        if (customPrompt) {
+          pgRespTopic.textContent = "AI Engineering Lab // " + customPrompt.slice(0, 48);
+        } else {
+          pgRespTopic.textContent = "Cosine Similarity & Normalized Vector Search";
+        }
+      }
+
+      document.getElementById("pg-new-btn").addEventListener("click", function () {
+        showPlaygroundThread("empty");
+      });
+
+      document.querySelectorAll(".pg-thread-item").forEach(function (item) {
+        item.addEventListener("click", function () {
+          showPlaygroundThread(item.getAttribute("data-thread"));
+        });
+      });
+
+      document.getElementById("pg-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var input = document.getElementById("pg-prompt-input");
+        var diff = document.getElementById("pg-difficulty").value;
+        var text = (input.value || "").trim() || "How does the 5-stage RAG pipeline work?";
+        showPlaygroundThread("custom", text, diff);
+        input.value = "";
+      });
+
+      /* RAG Sources Select */
+      document.getElementById("rag-sources-select").addEventListener("change", function (e) {
+        document.getElementById("rag-subtitle").textContent =
+          "TOP-" + e.target.value + " SEMANTIC RETRIEVAL · RATE LIMIT 5/MIN";
+      });
+
+      /* Evaluation Simulator */
+      var evalK = document.getElementById("eval-k");
+      function runEvalSim() {
+        var kVal = Number(evalK.value) || 5;
+        document.getElementById("eval-k-badge").textContent = "K = " + kVal;
+        document.getElementById("eval-out-k").textContent = String(kVal);
+        document.getElementById("eval-p").textContent = (100 / kVal).toFixed(1) + "%";
+        document.getElementById("eval-r").textContent = "100.0%";
+        document.getElementById("eval-mrr").textContent = "100.0%";
+      }
+      evalK.addEventListener("change", runEvalSim);
+      document.getElementById("eval-run-btn").addEventListener("click", runEvalSim);
+      document.getElementById("eval-run-top-btn").addEventListener("click", runEvalSim);
+
+      /* Lightbox Modal */
+      var lightbox = document.getElementById("lightbox-modal");
+      var lightboxImg = document.getElementById("lightbox-img");
+      var lightboxCaption = document.getElementById("lightbox-caption");
+
+      function openLightbox(src, caption) {
+        lightboxImg.src = src;
+        lightboxCaption.textContent = caption || "";
+        lightbox.classList.add("is-open");
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove("is-open");
+      }
+
+      document.querySelectorAll("[data-lightbox]").forEach(function (el) {
+        el.addEventListener("click", function () {
+          openLightbox(el.getAttribute("data-lightbox"), el.getAttribute("data-caption"));
+        });
+      });
+
+      document.getElementById("lightbox-close").addEventListener("click", closeLightbox);
+      lightbox.addEventListener("click", function (e) {
+        if (e.target === lightbox) closeLightbox();
+      });
+
+      /* Auth Modal */
+      var authModal = document.getElementById("auth-modal");
+      document.getElementById("open-auth-preview").addEventListener("click", function () {
+        authModal.classList.add("is-open");
+      });
+      document.getElementById("auth-modal-close").addEventListener("click", function () {
+        authModal.classList.remove("is-open");
+      });
+      authModal.addEventListener("click", function (e) {
+        if (e.target === authModal) authModal.classList.remove("is-open");
+      });
+
+      window.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          closeLightbox();
+          closeMobileDrawer();
+          authModal.classList.remove("is-open");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
