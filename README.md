@@ -236,20 +236,64 @@ flowchart TB
 
 ### `06 // VISUAL WORKSPACE PREVIEW`
 
-`SCREENSHOT PLACEHOLDERS // ADD CAPTURES UNDER docs/screenshots/`
+`LIVE APPLICATION SCREENSHOTS // EXPLORE THE AI ENGINEERING WORKSPACE`
+
+<br/>
 
 </div>
 
-> **Note:** These entries are placeholders—capture screenshots from your local running UI and place them under `docs/screenshots/` if desired.
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <strong>01 // Dashboard</strong><br/>
+      <img src="docs/screenshots/dashboard.png" alt="AI Engineering Lab Dashboard" width="100%"/>
+      <sub>3D arcade dashboard, system metrics and recent activity</sub>
+    </td>
+    <td align="center" width="50%">
+      <strong>02 // AI Playground</strong><br/>
+      <img src="docs/screenshots/playground.png" alt="AI Playground" width="100%"/>
+      <sub>Gemini-powered multi-turn AI conversations</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <strong>03 // Knowledge Base</strong><br/>
+      <img src="docs/screenshots/knowledge-base.png" alt="Knowledge Base" width="100%"/>
+      <sub>Document ingestion and vector indexing</sub>
+    </td>
+    <td align="center" width="50%">
+      <strong>04 // RAG Chat</strong><br/>
+      <img src="docs/screenshots/rag-chat.png" alt="RAG Chat" width="100%"/>
+      <sub>Grounded answers with retrieved document sources</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <strong>05 // Evaluation</strong><br/>
+      <img src="docs/screenshots/evaluation.png" alt="RAG Evaluation" width="100%"/>
+      <sub>Retrieval metrics and answer quality evaluation</sub>
+    </td>
+    <td align="center" width="50%">
+      <strong>06 // Analytics</strong><br/>
+      <img src="docs/screenshots/analytics.png" alt="Analytics Dashboard" width="100%"/>
+      <sub>Request history, performance and telemetry</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <strong>07 // Settings & Diagnostics</strong><br/>
+      <img src="docs/screenshots/settings.png" alt="Settings and Diagnostics" width="85%"/>
+      <br/>
+      <sub>Application preferences and system diagnostics</sub>
+    </td>
+  </tr>
+</table>
 
-| VIEW | PLACEHOLDER |
-|:---|:---|
-| **Login & Session Gate** | `![Login Screen](docs/screenshots/login-placeholder.png)` |
-| **Dashboard & Live Metrics** | `![Dashboard](docs/screenshots/dashboard-placeholder.png)` |
-| **AI Playground (Multi-Turn)** | `![Playground](docs/screenshots/playground-placeholder.png)` |
-| **Knowledge Base & RAG Chat** | `![RAG Chat](docs/screenshots/rag-chat-placeholder.png)` |
-| **RAG Evaluation Runner** | `![Evaluation](docs/screenshots/evaluation-placeholder.png)` |
-| **Analytics & Request History** | `![Analytics](docs/screenshots/analytics-placeholder.png)` |
+<div align="center">
+
+`7 SCREENS // ONE CONNECTED AI ENGINEERING WORKBENCH`
+
+</div>
 
 ---
 
